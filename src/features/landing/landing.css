@@ -1,0 +1,193 @@
+/* Landing de AvCenter Invitations. Colores tomados del papel del sobre y del sello. */
+.lp {
+  --paper: #f6f1ea;      /* fondo: papel claro */
+  --sheet: #ece3d4;      /* superficies: papel del sobre */
+  --ink: #2b2320;        /* texto */
+  --ink-soft: #6b5d55;   /* texto secundario (contraste AA sobre --paper) */
+  --seal: #9a7640;       /* sello dorado, solo para acentos pequeños */
+  --night: #1f1a17;      /* sección de organizadores */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-instrument), system-ui, sans-serif;
+}
+
+/* Grano de papel sobre toda la página (SVG en línea, sin archivos). */
+.lp::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.32;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* El tema elegido tiñe toda la página. */
+.lp {
+  transition: background-color 500ms var(--ease-out), color 500ms var(--ease-out);
+}
+.lp[data-theme="floral"] { --paper: #f8eef4; --sheet: #f0dfe9; --ink: #3a1830; --ink-soft: #6e4a62; }
+.lp[data-theme="golden"] { --paper: #f8f1e3; --sheet: #efe2c8; --ink: #3a2a12; --ink-soft: #6d5a3c; }
+.lp[data-theme="modern"] { --paper: #1b1918; --sheet: #252220; --ink: #f1ece6; --ink-soft: #b5aca3; --night: #0f0e0d; }
+.lp[data-theme="modern"]::before { mix-blend-mode: screen; opacity: 0.12; }
+
+.lp-serif {
+  font-family: var(--font-cormorant), Georgia, serif;
+}
+
+/* Botón principal con esquinas recortadas (estilo .ts-button de la skill). */
+.lp-button {
+  --fill: var(--ink);
+  --label: var(--paper);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 3.125rem;
+  padding: 0.8em 1.5em;
+  color: var(--label);
+  font-weight: 590;
+  line-height: 1.25;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.lp-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--fill);
+  clip-path: polygon(0.65em 0, 100% 0, 100% calc(100% - 0.65em), calc(100% - 0.65em) 100%, 0 100%, 0 0.65em);
+}
+.lp-button:focus-visible,
+.lp-link:focus-visible,
+.lp-choice:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.lp-button--light {
+  --fill: var(--paper);
+  --label: var(--night);
+}
+.lp-button--light:focus-visible {
+  outline-color: var(--paper);
+}
+
+.lp-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lp-button::before {
+    transition: clip-path 230ms var(--ease-out);
+  }
+  .lp-choice {
+    transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .lp-button:hover::before {
+    clip-path: polygon(0 0, calc(100% - 0.65em) 0, 100% 0.65em, 100% 100%, 0.65em 100%, 0 calc(100% - 0.65em));
+  }
+  .lp-link:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* Teléfono que contiene la invitación en vivo. */
+.lp-phone {
+  position: relative;
+  inline-size: min(100%, 330px);
+  aspect-ratio: 330 / 680;
+  margin-inline: auto;
+  padding: 12px;
+  border-radius: 46px;
+  background: #171311;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.08) inset,
+    0 40px 80px -30px rgba(43, 35, 32, 0.45),
+    0 18px 30px -18px rgba(43, 35, 32, 0.35);
+}
+/* En el celular el teléfono no debe tapar el título: máximo ~57% del alto. */
+@media (max-width: 767px) {
+  .lp-phone {
+    inline-size: min(100%, 330px, 57svh * 330 / 680);
+    padding: 9px;
+    border-radius: 36px;
+  }
+  .lp-phone iframe {
+    border-radius: 27px;
+  }
+}
+/* En el recorrido el teléfono no captura el scroll: avanza con la página. */
+.lp-phone--tour iframe {
+  pointer-events: none;
+}
+@media (max-width: 767px) {
+  .lp-phone--tour {
+    inline-size: min(100%, 300px, 50svh * 330 / 680);
+  }
+}
+.lp-phone iframe {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+  border-radius: 34px;
+  background: var(--paper);
+}
+
+/* Entrada del teléfono en la apertura: CSS puro para no esperar a que cargue JavaScript. */
+@media (prefers-reduced-motion: no-preference) {
+  .lp-rise {
+    animation: lp-rise 700ms var(--ease-out) 80ms both;
+  }
+}
+@keyframes lp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/* Sobre dibujado para la sección del sello. */
+.lp-envelope {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  inline-size: 100%;
+  background: var(--envelope, #eadfcb);
+  box-shadow: 0 30px 60px -30px rgba(43, 35, 32, 0.4);
+}
+.lp-envelope::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  block-size: 58%;
+  background: color-mix(in srgb, var(--envelope, #eadfcb) 88%, #000);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.lp-envelope__seal {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  inline-size: 22%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--seal-color, #b08a4e);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.45), inset 0 -4px 8px rgba(0, 0, 0, 0.18), inset 0 3px 6px rgba(255, 255, 255, 0.25);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-envelope,
+  .lp-envelope::before,
+  .lp-envelope__seal {
+    transition: background-color 260ms var(--ease-out);
+  }
+}

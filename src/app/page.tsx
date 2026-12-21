@@ -1,340 +1,324 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { cormorant, instrumentSans } from "@/features/landing/fonts";
+import { HeroExperience } from "@/features/landing/HeroExperience";
+import { PhoneTour } from "@/features/landing/PhoneTour";
+import { ThemePicker } from "@/features/landing/ThemePicker";
+import { Drift, ParallaxImage } from "@/features/landing/Parallax";
+import { Reveal } from "@/features/landing/Reveal";
+import "@/features/landing/landing.css";
 
-const FEATURES = [
-  {
-    icon: "🧩",
-    title: "Editor de bloques",
-    desc: "Construye la invitación arrastrando y soltando bloques. Sin código, sin límites.",
+export const metadata: Metadata = {
+  title: "AvCenter · Invitaciones digitales para bodas y XV años",
+  description:
+    "Crea gratis una invitación digital que se abre como un sobre. Compártela con un link y recibe las confirmaciones en tu lista de invitados.",
+};
+
+const CREATE_HREF = "/admin/login";
+const DEMO_HREF = "/i/demo";
+
+// Fotografía con licencia de Unsplash (créditos en el pie de página).
+const PHOTOS = {
+  celebration: {
+    src: "https://images.unsplash.com/photo-1629219219925-ea8de62f2d68",
+    alt: "Una pareja de recién casados sale de su boda entre invitados que levantan luces",
+    credit: "Omar Lopez",
   },
-  {
-    icon: "✨",
-    title: "Animaciones por bloque",
-    desc: "Cada sección puede entrar con fade, slide o zoom al hacer scroll. Ajustable por bloque.",
+  guest: {
+    src: "https://images.unsplash.com/photo-1769374077120-80987711ae28",
+    alt: "Manos de una invitada sosteniendo su celular durante una boda",
+    credit: "Fotógrafo Samuel Cruz",
   },
-  {
-    icon: "🎨",
-    title: "Temas y colores propios",
-    desc: "Elige el tema visual, color del texto y fondo de cards — con efecto de vidrio incluido.",
+  table: {
+    src: "https://images.unsplash.com/photo-1767050241759-a35754ea2471",
+    alt: "Mesa de boda con flores, copas y un letrero con el número de mesa",
+    credit: "Katie Puzatova",
   },
-  {
-    icon: "📸",
-    title: "Galería con subida masiva",
-    desc: "Sube decenas de fotos de golpe. Visualización en cuadrícula o carrusel.",
+  longTable: {
+    src: "https://images.unsplash.com/photo-1750735677308-34756dc5e821",
+    alt: "Mesa larga de banquete decorada con velas y flores",
+    credit: "Hồng Xuân Văn",
   },
-  {
-    icon: "🎬",
-    title: "Video embed",
-    desc: "Inserta cualquier video de YouTube o Vimeo directamente en la invitación.",
-  },
-  {
-    icon: "📍",
-    title: "Mapas integrados",
-    desc: "Mapa de Google embebido por cada lugar. Botón directo para abrir en Maps.",
-  },
-  {
-    icon: "📅",
-    title: "Itinerario del evento",
-    desc: "Detalla cada momento del día con hora y descripción en una línea de tiempo elegante.",
-  },
-  {
-    icon: "💬",
-    title: "RSVP por WhatsApp",
-    desc: "Confirmación de asistencia con mensaje personalizable directo a WhatsApp.",
-  },
-  {
-    icon: "⏱️",
-    title: "Cuenta regresiva",
-    desc: "Contador en tiempo real hasta el gran día. Estilo numérico o minimalista.",
-  },
-  {
-    icon: "👗",
-    title: "Código de vestimenta",
-    desc: "Sección dedicada con paleta de colores sugeridos para los invitados.",
-  },
-  {
-    icon: "🎁",
-    title: "Mesa de regalos",
-    desc: "Lista de tiendas con links directos. Liverpool, Amazon, o cualquier URL.",
-  },
-  {
-    icon: "⚡",
-    title: "Grid y Flex containers",
-    desc: "Agrupa bloques en cuadrículas o filas flexibles para layouts completamente libres.",
-  },
+};
+
+// Las 22 secciones del editor, agrupadas por para qué sirven.
+const BLOCK_GROUPS = [
+  { title: "Para contar su historia", items: ["Portada", "Frase", "Texto", "Foto", "Galería", "Video", "Cuenta regresiva"] },
+  { title: "Para organizar el día", items: ["Celebraciones", "Itinerario", "Ubicación", "Hoteles", "Padres", "Código de vestimenta", "Niños"] },
+  { title: "Para que sus invitados participen", items: ["Confirmación", "Libro de mensajes", "Fotos de invitados", "Mesa de regalos", "Regalos en sobre"] },
+  { title: "Para acomodar todo a su gusto", items: ["Separador", "Cuadrícula", "Fila"] },
 ];
 
-const BLOCK_TYPES = [
-  "Hero", "Cuenta regresiva", "Cita / Frase", "Texto",
-  "Foto única", "Galería", "Video", "Itinerario",
-  "Ubicación", "RSVP", "Separador", "Código de vestimenta",
-  "Mesa de regalos", "Grid", "Flex",
+const FAQ = [
+  { q: "¿Cuánto cuesta?", a: "Crear tu invitación es gratis." },
+  {
+    q: "¿Necesito saber diseño o programación?",
+    a: "No. Eliges las secciones, escribes tus datos y acomodas todo arrastrando. La vista previa te muestra cómo la verán tus invitados.",
+  },
+  { q: "¿Sirve para XV años u otros eventos?", a: "Sí. Puedes crear invitaciones para bodas, XV años y cualquier otra celebración." },
+  {
+    q: "¿Cómo la comparto?",
+    a: "Con un link que puedes mandar por WhatsApp, redes sociales o correo. También puedes descargar un código QR para imprimirlo.",
+  },
+  { q: "¿Puedo hacer cambios después de enviarla?", a: "Sí. El link sigue siendo el mismo y tus invitados ven siempre la versión más reciente." },
+  { q: "¿Mis invitados tienen que descargar algo?", a: "No. La invitación se abre en el navegador de su celular o computadora." },
 ];
 
-const STEPS = [
-  {
-    num: "01",
-    title: "Crea el evento",
-    desc: "Define el nombre, fecha, tema visual y paleta de colores.",
-  },
-  {
-    num: "02",
-    title: "Construye la página",
-    desc: "Agrega bloques, reordénalos con drag & drop y configura cada sección.",
-  },
-  {
-    num: "03",
-    title: "Comparte el link",
-    desc: "Copia la URL y envíala por WhatsApp, Instagram o donde quieras.",
-  },
-];
+const PAD = "px-[clamp(1.25rem,3.8vw,4rem)]";
+const WRAP = `mx-auto max-w-[84rem] ${PAD}`;
+const H2 = "text-[clamp(2rem,4.2vw,3.5rem)] font-[520] leading-[1.05] text-balance";
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-white text-stone-900">
+    <div className={`lp ${instrumentSans.variable} ${cormorant.variable} min-h-screen bg-[var(--paper)] text-[var(--ink)]`}>
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:bg-[var(--ink)] focus:px-4 focus:py-2 focus:text-[var(--paper)]"
+      >
+        Saltar al contenido
+      </a>
 
-      {/* Navbar */}
-      <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-4 bg-white/80 backdrop-blur-md border-b border-rose-100/60">
-        <div className="flex items-center gap-2">
-          <span className="text-rose-400 text-lg">✦</span>
-          <span className="font-semibold tracking-wide text-stone-800">AvCenter</span>
-          <span className="text-xs text-stone-400 tracking-[0.2em] uppercase hidden sm:inline">Invitations</span>
-        </div>
-        <Link
-          href="/admin/login"
-          className="text-sm font-medium text-stone-600 hover:text-stone-900 transition-colors border border-stone-300 rounded-full px-4 py-1.5 hover:border-stone-500"
-        >
-          Acceso admin
+      {/* ── Menú ─────────────────────────────────────────────── */}
+      <header className={`${WRAP} relative z-20 flex items-center justify-between gap-6 py-5`}>
+        <Link href="/" rel="home" className="text-lg font-[600]">
+          AvCenter
         </Link>
-      </nav>
-
-      {/* ── Hero ─────────────────────────────────────────── */}
-      <section className="relative overflow-hidden pt-32 pb-24 px-6">
-        <div className="absolute inset-0 bg-gradient-to-br from-rose-50 via-white to-fuchsia-50/50" />
-        <div className="absolute top-0 right-0 w-[700px] h-[700px] rounded-full bg-rose-100/20 blur-3xl -translate-y-1/3 translate-x-1/4" />
-        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] rounded-full bg-fuchsia-100/20 blur-3xl translate-y-1/3 -translate-x-1/4" />
-
-        <div className="relative mx-auto max-w-5xl text-center">
-          <p className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.35em] text-rose-500 uppercase mb-8">
-            <span className="w-6 h-px bg-rose-300 inline-block" />
-            Invitaciones digitales de lujo
-            <span className="w-6 h-px bg-rose-300 inline-block" />
-          </p>
-
-          <h1
-            className="text-5xl sm:text-6xl md:text-7xl font-bold leading-[1.1] tracking-tight mb-6"
-            style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-          >
-            El primer &ldquo;sí&rdquo; que<br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-fuchsia-500">
-              recordarán siempre
-            </span>
-          </h1>
-
-          <p className="text-lg text-stone-500 max-w-2xl mx-auto leading-relaxed mb-10">
-            Editor de bloques, 15 tipos de sección, animaciones, galería, mapas, video y más.
-            Crea invitaciones que impresionan — sin tocar una línea de código.
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
-            <Link
-              href="/admin/login"
-              className="inline-flex items-center gap-2 bg-stone-900 text-white px-8 py-3.5 rounded-full font-medium hover:bg-stone-700 transition-colors text-sm"
-            >
-              Crear invitación gratis →
-            </Link>
-            <Link
-              href="/i/demo"
-              className="inline-flex items-center gap-2 text-stone-600 px-8 py-3.5 rounded-full font-medium hover:text-stone-900 transition-colors text-sm border border-stone-200 hover:border-stone-400"
-            >
-              Ver ejemplo real
-            </Link>
-          </div>
-        </div>
-
-        {/* Mockup */}
-        <div className="relative mx-auto max-w-xl mt-16">
-          <div className="bg-gradient-to-b from-rose-50 to-white rounded-3xl border border-rose-100 shadow-2xl shadow-rose-100/60 p-8 text-center overflow-hidden">
-            <div
-              className="absolute inset-0 opacity-[0.03]"
-              style={{
-                backgroundImage: "radial-gradient(circle, #be185d 1px, transparent 1px)",
-                backgroundSize: "22px 22px",
-              }}
-            />
-            <p className="text-[10px] tracking-[0.4em] text-rose-400 uppercase mb-3">Invitación de boda</p>
-            <p
-              className="text-3xl text-stone-800 mb-1"
-              style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-            >
-              Sofía &amp; Alejandro
-            </p>
-            <p className="text-xs text-stone-400 mb-5">Sábado, 14 de junio de 2025 · 17:00 hrs</p>
-            <div className="flex justify-center items-center gap-3 mb-5">
-              <div className="w-14 h-px bg-rose-200" />
-              <span className="text-rose-300 text-xs">✦</span>
-              <div className="w-14 h-px bg-rose-200" />
-            </div>
-            <div className="grid grid-cols-3 gap-2 mb-5">
-              {["🌸", "💐", "🌹"].map((emoji) => (
-                <div key={emoji} className="aspect-[4/3] rounded-xl bg-rose-100/60 flex items-center justify-center text-2xl">
-                  {emoji}
-                </div>
-              ))}
-            </div>
-            <div className="flex gap-2 justify-center">
-              <div className="bg-rose-600 text-white text-xs px-4 py-2 rounded-full">Confirmar asistencia</div>
-              <div className="border border-rose-200 text-rose-600 text-xs px-4 py-2 rounded-full">📍 Mapa</div>
-            </div>
-          </div>
-          <div className="absolute -left-6 top-1/4 bg-white border border-rose-100 rounded-xl px-3 py-2 shadow-lg text-xs text-stone-600 hidden sm:block">
-            ✨ Animaciones al scroll
-          </div>
-          <div className="absolute -right-6 top-1/2 bg-white border border-fuchsia-100 rounded-xl px-3 py-2 shadow-lg text-xs text-stone-600 hidden sm:block">
-            🎬 Video embed
-          </div>
-          <div className="absolute -left-4 bottom-10 bg-white border border-emerald-100 rounded-xl px-3 py-2 shadow-lg text-xs text-stone-600 hidden sm:block">
-            🧩 15 tipos de bloque
-          </div>
-        </div>
-      </section>
-
-      {/* ── Stats ────────────────────────────────────────── */}
-      <section className="py-16 px-6 bg-stone-900">
-        <div className="mx-auto max-w-4xl grid grid-cols-2 sm:grid-cols-4 gap-10 text-center">
-          {[
-            { value: "15", label: "Tipos de bloque" },
-            { value: "2 min", label: "Para tener tu invitación lista" },
-            { value: "100%", label: "Optimizada para móvil" },
-            { value: "∞", label: "Momentos para compartir" },
-          ].map((stat) => (
-            <div key={stat.label}>
-              <p
-                className="text-4xl font-bold text-white mb-1.5"
-                style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-              >
-                {stat.value}
-              </p>
-              <p className="text-stone-400 text-sm">{stat.label}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ── How it works ─────────────────────────────────── */}
-      <section className="py-20 px-6 bg-rose-50/40">
-        <div className="mx-auto max-w-4xl">
-          <div className="text-center mb-14">
-            <p className="text-xs tracking-[0.3em] text-rose-400 uppercase mb-3">Así funciona</p>
-            <h2
-              className="text-4xl font-bold text-stone-900"
-              style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-            >
-              Listo en minutos
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
-            {STEPS.map((step) => (
-              <div key={step.num} className="text-center">
-                <p
-                  className="text-6xl font-bold text-rose-200 mb-4 leading-none"
-                  style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-                >
-                  {step.num}
-                </p>
-                <h3 className="font-semibold text-stone-800 text-lg mb-2">{step.title}</h3>
-                <p className="text-stone-500 text-sm leading-relaxed">{step.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Features grid ────────────────────────────────── */}
-      <section className="py-20 px-6 bg-white">
-        <div className="mx-auto max-w-5xl">
-          <div className="text-center mb-14">
-            <p className="text-xs tracking-[0.3em] text-rose-400 uppercase mb-3">Todo incluido</p>
-            <h2
-              className="text-4xl font-bold text-stone-900 leading-snug"
-              style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-            >
-              Construido para impresionar
-            </h2>
-            <p className="text-stone-500 mt-3 max-w-xl mx-auto text-sm leading-relaxed">
-              Cada función fue diseñada para que la invitación sea tan especial como el evento.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-            {FEATURES.map((feature) => (
-              <div
-                key={feature.title}
-                className="group p-6 rounded-2xl border border-zinc-100 hover:border-rose-200 hover:bg-rose-50/30 transition-all cursor-default"
-              >
-                <div className="text-2xl mb-3">{feature.icon}</div>
-                <h3 className="font-semibold text-stone-800 mb-1.5">{feature.title}</h3>
-                <p className="text-sm text-stone-500 leading-relaxed">{feature.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Block types ──────────────────────────────────── */}
-      <section className="py-20 px-6 bg-stone-900">
-        <div className="mx-auto max-w-4xl text-center">
-          <p className="text-xs tracking-[0.3em] text-rose-400 uppercase mb-3">Bloques disponibles</p>
-          <h2
-            className="text-4xl font-bold text-white mb-4"
-            style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-          >
-            Una sección para cada momento
-          </h2>
-          <p className="text-stone-400 text-sm mb-10 max-w-lg mx-auto leading-relaxed">
-            Combina los bloques que necesites en el orden que quieras. Cada uno es completamente configurable.
-          </p>
-          <div className="flex flex-wrap gap-2.5 justify-center">
-            {BLOCK_TYPES.map((type) => (
-              <span
-                key={type}
-                className="px-4 py-2 rounded-full border border-stone-700 text-stone-300 text-sm hover:border-rose-500 hover:text-rose-300 transition-colors cursor-default"
-              >
-                {type}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── CTA ──────────────────────────────────────────── */}
-      <section className="py-24 px-6 bg-gradient-to-br from-rose-50 via-white to-fuchsia-50">
-        <div className="mx-auto max-w-2xl text-center">
-          <div className="flex justify-center items-center gap-4 mb-6">
-            <div className="w-16 h-px bg-rose-300" />
-            <span className="text-rose-400 text-lg">✦</span>
-            <div className="w-16 h-px bg-rose-300" />
-          </div>
-          <h2
-            className="text-4xl font-bold text-stone-900 mb-4 leading-snug"
-            style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-          >
-            ¿Lista para crear algo hermoso?
-          </h2>
-          <p className="text-stone-500 mb-8 leading-relaxed">
-            Tus clientes merecen una invitación que esté a la altura del momento más importante de su vida.
-          </p>
-          <Link
-            href="/admin/login"
-            className="inline-flex items-center gap-2 bg-stone-900 text-white px-10 py-4 rounded-full font-medium hover:bg-stone-700 transition-colors"
-          >
-            Empezar ahora — es gratis →
+        <nav aria-label="Principal" className="flex items-center gap-x-7 text-base">
+          <a href="#recorrido" className="hidden hover:underline md:inline">
+            Cómo funciona
+          </a>
+          <a href="#organizadores" className="hidden hover:underline md:inline">
+            Para organizadores
+          </a>
+          <a href="#preguntas" className="hidden hover:underline md:inline">
+            Preguntas
+          </a>
+          <Link href={CREATE_HREF} className="lp-link font-[560]">
+            Entrar
           </Link>
-        </div>
-      </section>
+        </nav>
+      </header>
 
-      {/* ── Footer ───────────────────────────────────────── */}
-      <footer className="py-8 px-6 border-t border-zinc-100 text-center text-xs text-stone-400">
-        <p>© 2026 AvCenter Invitations · Hecho con amor para momentos que duran para siempre</p>
+      <main id="contenido">
+        {/* ── 1. Apertura: sobre 3D personalizable ───────────────── */}
+        <HeroExperience />
+
+        {/* ── 2. Foto a todo lo ancho ───────────────────────────── */}
+        <ParallaxImage
+          src={PHOTOS.celebration.src}
+          alt={PHOTOS.celebration.alt}
+          depth={14}
+          className="h-[92svh] min-h-[32rem] bg-[#2b2320]"
+        >
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+          <div className={`${WRAP} absolute inset-x-0 bottom-0 pb-[clamp(2.5rem,7vw,6rem)] text-[#f6f1ea]`}>
+            <Reveal>
+              <h2 className="max-w-[16ch] text-[clamp(2.4rem,6vw,5.6rem)] font-[520] leading-[1.0] text-balance">
+                Para el día que van a recordar siempre
+              </h2>
+              <p className="mt-5 max-w-[42ch] text-[clamp(1.1rem,1.4vw,1.3rem)] leading-relaxed text-white/80">
+                Y para todo lo que pasa antes: avisar la fecha, explicar dónde es cada celebración y saber quién viene.
+              </p>
+            </Reveal>
+          </div>
+        </ParallaxImage>
+
+        {/* ── 3. Recorrido con el teléfono fijo ─────────────────── */}
+        <div id="recorrido">
+          <div className={`${WRAP} pt-[clamp(4rem,9vw,8rem)]`}>
+            <Reveal>
+              <h2 className={`${H2} max-w-[20ch]`}>Una invitación con todo lo que sus invitados necesitan saber</h2>
+            </Reveal>
+          </div>
+          <PhoneTour />
+        </div>
+
+        {/* ── 4. Lo que reciben los invitados ───────────────────── */}
+        <section className="bg-[var(--sheet)]">
+          <div className={`${WRAP} grid items-center gap-14 py-[clamp(4rem,9vw,9rem)] md:grid-cols-[1fr_1.1fr] md:gap-20`}>
+            <Reveal>
+              <h2 className={H2}>Un mensaje, y cada invitado la tiene en su celular</h2>
+              <p className="mt-5 max-w-[40ch] text-lg leading-relaxed text-[var(--ink-soft)]">
+                Mandas el link por WhatsApp, redes o correo. No tienen que descargar nada: se abre en el navegador, con un
+                botón para guardar la fecha en su calendario.
+              </p>
+            </Reveal>
+
+            <div className="relative">
+              <ParallaxImage
+                src={PHOTOS.guest.src}
+                alt={PHOTOS.guest.alt}
+                depth={8}
+                sizes="(min-width: 768px) 50vw, 100vw"
+                className="aspect-[4/5] w-[86%] bg-[#d9cbb5]"
+              />
+              <Drift distance={50} className="absolute -bottom-6 right-0 w-[min(78%,20rem)]">
+                <figure className="rounded-2xl bg-[#d9f2c9] p-2 text-[0.95rem] text-[#1f2a1c] shadow-[0_24px_50px_-20px_rgba(0,0,0,0.45)]">
+                  <div className="overflow-hidden rounded-xl bg-white/75">
+                    <div className="flex aspect-[16/8] items-center justify-center bg-[#f3ece2]">
+                      <p className="lp-serif text-2xl text-[#2b2320]">Sofía &amp; Alejandro</p>
+                    </div>
+                    <div className="px-3 py-2">
+                      <p className="font-[600] leading-snug">Sofía &amp; Alejandro · Nos casamos</p>
+                      <p className="truncate text-sm opacity-70">wedding-nine-ebon.vercel.app/i/sofia-y-alejandro</p>
+                    </div>
+                  </div>
+                  <p className="px-1.5 pb-1 pt-2">¡Nos casamos! Aquí está nuestra invitación 🤍</p>
+                  <figcaption className="sr-only">Ejemplo del link compartido por WhatsApp</figcaption>
+                </figure>
+              </Drift>
+            </div>
+          </div>
+        </section>
+
+        {/* ── 5. Estilos: el tema tiñe toda la página ───────────── */}
+        <section className={`${WRAP} py-[clamp(4rem,9vw,9rem)]`}>
+          <ThemePicker />
+        </section>
+
+        {/* ── 6. Confirmaciones y mesas ─────────────────────────── */}
+        <section className="bg-[var(--sheet)]">
+          <div className={`${WRAP} grid items-center gap-14 py-[clamp(4rem,9vw,9rem)] md:grid-cols-[1.1fr_1fr] md:gap-20`}>
+            <div className="relative order-2 md:order-1">
+              <ParallaxImage
+                src={PHOTOS.table.src}
+                alt={PHOTOS.table.alt}
+                depth={8}
+                sizes="(min-width: 768px) 50vw, 100vw"
+                className="ml-auto aspect-[4/5] w-[86%] bg-[#d9cbb5]"
+              />
+              <Drift distance={60} className="absolute -bottom-8 left-0 w-[min(76%,19rem)]">
+                <figure className="rounded-[24px] bg-[#fbf8f3] px-6 py-7 text-center text-[#2b2320] shadow-[0_30px_60px_-25px_rgba(0,0,0,0.45)]">
+                  <p className="lp-serif text-3xl">¡Confirmado!</p>
+                  <p className="mt-2 text-[#6b5d55]">Gracias, Mariana. Te esperamos.</p>
+                  <p className="mt-4 inline-block rounded-full border border-[#2b2320]/40 px-4 py-1.5">
+                    Tu mesa: <strong className="font-[600]">Mesa 4</strong>
+                  </p>
+                  <figcaption className="mt-4 text-xs text-[#6b5d55]">Ejemplo de lo que ve un invitado al confirmar</figcaption>
+                </figure>
+              </Drift>
+            </div>
+            <Reveal className="order-1 md:order-2">
+              <h2 className={H2}>Cada invitado confirma desde su propio link</h2>
+              <p className="mt-5 max-w-[40ch] text-lg leading-relaxed text-[var(--ink-soft)]">
+                Puedes mandar un link personalizado a cada invitado. Ve su nombre y cuántos acompañantes puede llevar,
+                confirma ahí mismo y, si ya acomodaste las mesas, ve cuál le toca. La respuesta llega a tu lista.
+              </p>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* ── 7. Todas las secciones ────────────────────────────── */}
+        <section className={`${WRAP} grid gap-12 py-[clamp(4rem,9vw,9rem)] md:grid-cols-[0.9fr_1.4fr] md:gap-20`}>
+          <div className="md:sticky md:top-[10vh] md:self-start">
+            <Reveal>
+              <h2 className={H2}>Arma la invitación con las secciones que quieran</h2>
+              <p className="mt-5 max-w-[36ch] text-lg leading-relaxed text-[var(--ink-soft)]">
+                Hay 22 tipos de sección. Agrega solo las que necesites, ordénalas arrastrando y elige cómo aparece cada una
+                al deslizar.
+              </p>
+            </Reveal>
+            <ParallaxImage
+              src={PHOTOS.longTable.src}
+              alt={PHOTOS.longTable.alt}
+              depth={10}
+              sizes="(min-width: 768px) 35vw, 100vw"
+              className="mt-10 hidden aspect-[4/3] bg-[#d9cbb5] md:block"
+            />
+          </div>
+          <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2">
+            {BLOCK_GROUPS.map((group, idx) => (
+              <Reveal key={group.title} delay={idx * 0.05}>
+                <h3 className="border-t border-[var(--ink)]/15 pt-4 font-[600]">{group.title}</h3>
+                <ul className="lp-serif mt-4 space-y-1 text-[1.6rem] leading-snug">
+                  {group.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        {/* ── 8. Para organizadores ─────────────────────────────── */}
+        <section id="organizadores" className="bg-[var(--night)] text-[#f6f1ea]">
+          <div className={`${WRAP} grid gap-14 py-[clamp(4rem,9vw,9rem)] md:grid-cols-[1.1fr_1fr] md:gap-20`}>
+            <Reveal>
+              <h2 className="text-[clamp(2.2rem,5vw,4.4rem)] font-[520] leading-[1.02] text-balance">
+                ¿Organizas bodas? Todas tus invitaciones en un solo lugar
+              </h2>
+              <Link href={CREATE_HREF} className="lp-button lp-button--light mt-10">
+                Crear una invitación
+              </Link>
+            </Reveal>
+            <dl className="space-y-7 text-lg">
+              {[
+                ["Un evento por cliente", "Cada boda o XV años con su propia invitación y su propio link."],
+                ["Lista de invitados y mesas", "Links personalizados, confirmaciones y distribución de mesas."],
+                ["Mensajes y fotos bajo control", "Lo que publican los invitados se muestra solo cuando lo apruebas."],
+                ["Código QR listo para imprimir", "Descárgalo para invitaciones impresas, mesas o recuerdos."],
+              ].map(([t, d], idx) => (
+                <Reveal key={t} delay={idx * 0.05}>
+                  <div className="border-t border-white/15 pt-5">
+                    <dt className="font-[600]">{t}</dt>
+                    <dd className="mt-1 text-white/70">{d}</dd>
+                  </div>
+                </Reveal>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        {/* ── 9. Preguntas frecuentes ───────────────────────────── */}
+        <section id="preguntas" className={`${WRAP} grid gap-10 py-[clamp(4rem,9vw,9rem)] md:grid-cols-[1fr_1.4fr] md:gap-20`}>
+          <h2 className={H2}>Preguntas frecuentes</h2>
+          <div className="border-t border-[var(--ink)]/15">
+            {FAQ.map((item) => (
+              <details key={item.q} className="group border-b border-[var(--ink)]/15">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 py-4 text-lg font-[560] [&::-webkit-details-marker]:hidden">
+                  {item.q}
+                  <span aria-hidden className="text-2xl font-normal leading-none transition-transform duration-200 group-open:rotate-45">
+                    +
+                  </span>
+                </summary>
+                <p className="max-w-[60ch] pb-6 text-lg leading-relaxed text-[var(--ink-soft)]">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        {/* ── 10. Cierre ────────────────────────────────────────── */}
+        <section className="bg-[var(--sheet)]">
+          <div className={`${WRAP} flex flex-col items-start gap-8 py-[clamp(4.5rem,10vw,10rem)] md:flex-row md:items-end md:justify-between`}>
+            <h2 className="max-w-[14ch] text-[clamp(2.4rem,5.6vw,5.4rem)] font-[520] leading-[1.02] text-balance">
+              Empieza por el sobre
+            </h2>
+            <div className="flex flex-col items-start gap-4 md:items-end">
+              <Link href={CREATE_HREF} className="lp-button">
+                Crear mi invitación
+              </Link>
+              <Link href={DEMO_HREF} className="lp-link">
+                Abrir el ejemplo completo
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className={`${WRAP} flex flex-wrap items-start justify-between gap-6 py-8 text-sm text-[var(--ink-soft)]`}>
+        <div className="space-y-1">
+          <p>© 2026 AvCenter Invitations</p>
+          <p>
+            Fotografía en{" "}
+            <a href="https://unsplash.com" className="lp-link" rel="noreferrer" target="_blank">
+              Unsplash
+            </a>
+            : {Object.values(PHOTOS).map((p) => p.credit).join(", ")}.
+          </p>
+        </div>
+        <Link href={CREATE_HREF} className="lp-link">
+          Entrar
+        </Link>
       </footer>
     </div>
   );
