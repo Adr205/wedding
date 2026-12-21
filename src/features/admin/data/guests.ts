@@ -7,7 +7,7 @@ import {
 } from "@/lib/validation/guestSchemas";
 
 const GUEST_SELECT =
-  "id, guest_name, guest_phone, email, group_label, plus_ones, max_plus_ones, confirmation_status, invite_token, viewed_at, responded_at, created_at, table_id";
+  "id, guest_name, guest_phone, email, group_label, plus_ones, max_plus_ones, confirmation_status, invite_token, viewed_at, responded_at, created_at, table_id, reminded_at, checked_in_at, arrived_count";
 
 export type EventGuest = {
   id: string;
@@ -23,6 +23,9 @@ export type EventGuest = {
   responded_at: string | null;
   created_at: string;
   table_id: string | null;
+  reminded_at: string | null;
+  checked_in_at: string | null;
+  arrived_count: number;
 };
 
 function db(superAdmin: boolean) {
@@ -132,6 +135,9 @@ export async function updateGuest(
   if (parsed.data.guest_phone !== undefined) patch.guest_phone = parsed.data.guest_phone || null;
   if (parsed.data.email !== undefined) patch.email = parsed.data.email || null;
   if (parsed.data.group_label !== undefined) patch.group_label = parsed.data.group_label || null;
+  if (parsed.data.mark_reminded !== undefined) {
+    patch.reminded_at = parsed.data.mark_reminded ? new Date().toISOString() : null;
+  }
   if (parsed.data.table_id !== undefined) {
     // Assigning to a table: verify it's a table the caller can see (RLS scopes
     // non-super admins to their own events). Null clears the assignment.

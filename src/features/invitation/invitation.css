@@ -179,6 +179,15 @@
   color: var(--inv-soft);
   opacity: 0.7;
 }
+/* Safari ignora el alto de un select nativo: se quita su estilo y se dibuja la flecha. */
+select.inv-field {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%238a7d72' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.95rem center;
+}
 .inv-field-label {
   font-size: 0.875rem;
   color: var(--inv-soft);
@@ -196,4 +205,33 @@
   .inv-field {
     transition: none;
   }
+}
+
+/* Botón de la música: abajo a la derecha, lejos del botón de la cámara (al centro). */
+.inv-music {
+  position: fixed;
+  z-index: 40;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  background: rgba(27, 22, 19, 0.82);
+  color: #f3ece2;
+  box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: transform 160ms ease-out;
+}
+.inv-music:active {
+  transform: scale(0.95);
+}
+.inv-music:focus-visible {
+  outline: 2px solid var(--inv-accent, #b08d57);
+  outline-offset: 3px;
 }

@@ -1,3 +1,4 @@
+import type { RsvpQuestion } from "@/features/guests/questions";
 import type { PageBlock } from "@/features/invitation/types/blocks";
 import type { EnvelopeConfig } from "@/features/invitation/types/envelope";
 
@@ -24,6 +25,9 @@ export type EventTheme = {
   };
   background_image_url?: string | null;
   default_background_key?: string | null;
+  /** Canción que suena al abrir la invitación (MP3 en el bucket event-audio). */
+  music_url?: string | null;
+  music_title?: string | null;
 };
 
 export type EventRsvpSettings = {
@@ -53,6 +57,8 @@ export type FullInvitation = {
   rsvp: EventRsvpSettings;
   messages: GuestbookMessage[];
   uploads: GuestUpload[];
+  /** Preguntas extra al confirmar, por persona. */
+  questions?: RsvpQuestion[];
 };
 
 // Legacy types kept for migration layer compatibility

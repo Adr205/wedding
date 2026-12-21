@@ -6,6 +6,9 @@ import { getDraftEventDefaults, getEventBundle } from "@/features/admin/data/eve
 import { listGuests } from "@/features/admin/data/guests";
 import { requirePageUser } from "@/lib/auth/requireUser";
 import { getMyRole, isSuperAdmin } from "@/lib/auth/getRole";
+import { MusicManager } from "@/features/guests/components/MusicManager";
+import { getGuestSettings } from "@/features/guests/server";
+import { createServiceClient } from "@/lib/supabase/serviceClient";
 
 type AdminEventDetailPageProps = {
   params: Promise<{ id: string }>;
@@ -38,6 +41,12 @@ export default async function AdminEventDetailPage({ params }: AdminEventDetailP
     );
   }
 
+  // Ajustes de invitados y canción: se leen después de comprobar que el evento es suyo.
+  const [settings, { data: music }] = await Promise.all([
+    getGuestSettings(id),
+    createServiceClient().from("event_themes").select("music_url, music_title").eq("event_id", id).maybeSingle(),
+  ]);
+
   const linkClass = "adm-ghost text-sm";
 
   return (
@@ -55,6 +64,12 @@ export default async function AdminEventDetailPage({ params }: AdminEventDetailP
             <Link href={`/admin/events/${id}/moderation`} className={linkClass}>
               Moderación
             </Link>
+            <Link href={`/admin/events/${id}/confirmacion`} className={linkClass}>
+              Confirmación
+            </Link>
+            <Link href={`/admin/events/${id}/recepcion`} className={linkClass}>
+              Recepción
+            </Link>
             <Link href={`/admin/events/${id}/camara`} className={linkClass}>
               Cámara
             </Link>
@@ -70,8 +85,10 @@ export default async function AdminEventDetailPage({ params }: AdminEventDetailP
             eventTitle={bundle.title}
             isPublished={bundle.is_published}
             initialGuests={guests}
+            reminderTemplate={settings.reminder_template}
           />
         }
+        music={<MusicManager eventId={id} initialUrl={music?.music_url ?? null} initialTitle={music?.music_title ?? null} />}
       />
     </main>
   );

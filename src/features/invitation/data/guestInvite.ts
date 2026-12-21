@@ -1,11 +1,17 @@
 import { createServiceClient } from "@/lib/supabase/serviceClient";
 import { sanitizeSlugParam } from "@/lib/slug";
+import type { GuestPerson } from "@/features/guests/questions";
+import { listPeople } from "@/features/guests/server";
 
 export type GuestPrefill = {
   guest_name: string;
   max_plus_ones: number;
   confirmation_status: "pending" | "confirmed" | "declined";
   table_name: string | null;
+  plus_ones: number;
+  people: GuestPerson[];
+  /** Código del QR de llegada; solo se entrega cuando ya confirmó. */
+  checkin_token: string | null;
 };
 
 /**
@@ -29,7 +35,7 @@ export async function getGuestByToken(
 
   const { data: guest } = await supabase
     .from("event_guests")
-    .select("id, guest_name, max_plus_ones, confirmation_status, viewed_at, table:event_tables(name)")
+    .select("id, guest_name, max_plus_ones, plus_ones, confirmation_status, viewed_at, checkin_token, table:event_tables(name)")
     .eq("event_id", event.id)
     .eq("invite_token", token)
     .single();
@@ -47,11 +53,15 @@ export async function getGuestByToken(
   const table = guest.table as { name: string } | { name: string }[] | null;
   const tableName = Array.isArray(table) ? (table[0]?.name ?? null) : (table?.name ?? null);
 
+  const confirmed = guest.confirmation_status === "confirmed";
   return {
     guest_name: guest.guest_name,
     max_plus_ones: guest.max_plus_ones ?? 0,
     confirmation_status: guest.confirmation_status,
     table_name: tableName,
+    plus_ones: guest.plus_ones ?? 0,
+    people: confirmed ? await listPeople(guest.id) : [],
+    checkin_token: confirmed ? guest.checkin_token : null,
   };
 }
 
@@ -66,7 +76,7 @@ export async function respondWithToken(params: {
   phone: string | null;
   plus_ones: number;
   attending: boolean;
-}): Promise<boolean> {
+}): Promise<{ eventId: string; guestId: string; plusOnes: number; name: string } | null> {
   const { slug, token, name, phone, plus_ones, attending } = params;
   const supabase = createServiceClient();
 
@@ -76,7 +86,7 @@ export async function respondWithToken(params: {
     .ilike("slug", sanitizeSlugParam(slug))
     .eq("is_published", true)
     .maybeSingle();
-  if (!event) return false;
+  if (!event) return null;
 
   const { data: guest } = await supabase
     .from("event_guests")
@@ -84,7 +94,7 @@ export async function respondWithToken(params: {
     .eq("event_id", event.id)
     .eq("invite_token", token)
     .single();
-  if (!guest) return false;
+  if (!guest) return null;
 
   const cappedPlusOnes = attending
     ? Math.min(Math.max(plus_ones, 0), guest.max_plus_ones ?? 0)
@@ -101,5 +111,6 @@ export async function respondWithToken(params: {
     })
     .eq("id", guest.id);
 
-  return !error;
+  if (error) return null;
+  return { eventId: event.id, guestId: guest.id, plusOnes: cappedPlusOnes, name: name || guest.guest_name };
 }

@@ -13,7 +13,12 @@ export function RsvpBlock({ config, ctx }: Props) {
         <p className="inv-soft mx-auto mb-7 mt-3 max-w-sm text-lg">
           {config.subtitle || "Tu lugar es importante para nosotros."}
         </p>
-        <RSVPForm slug={ctx.event.slug} ctaClassName={ctx.themeObj.ctaClassName} headingFont={ctx.fontKey} />
+        <RSVPForm
+          slug={ctx.event.slug}
+          ctaClassName={ctx.themeObj.ctaClassName}
+          headingFont={ctx.fontKey}
+          questions={ctx.invitation.questions ?? []}
+        />
       </div>
     </section>
   );

@@ -8,6 +8,8 @@ import { DividerBlock } from "@/features/invitation/components/blocks/DividerBlo
 import { EnvelopeGate } from "@/features/invitation/components/EnvelopeCover";
 import { instrumentSans } from "@/features/landing/fonts";
 import { CameraLauncher } from "@/features/camera/components/CameraLauncher";
+import { InvitationMusic } from "@/features/invitation/components/InvitationMusic";
+import { mergeEnvelope } from "@/features/invitation/types/envelope";
 import "@/features/invitation/invitation.css";
 
 type InvitationRendererProps = {
@@ -112,6 +114,13 @@ export function InvitationRenderer({ invitation }: InvitationRendererProps) {
 
         {/* Cámara de invitados: solo con link personal y mientras está abierta o ya revelada */}
         <CameraLauncher slug={invitation.event.slug} />
+        {invitation.theme.music_url ? (
+          <InvitationMusic
+            src={invitation.theme.music_url}
+            title={invitation.theme.music_title ?? null}
+            hasEnvelope={mergeEnvelope(invitation.theme.block_config?.envelope).enabled}
+          />
+        ) : null}
       </main>
     </EnvelopeGate>
   );

@@ -45,6 +45,9 @@ type GateProps = {
   children: ReactNode;
 };
 
+/** Se dispara en el toque que abre el sobre (la música lo escucha). */
+export const ENVELOPE_OPEN_EVENT = "avc:envelope-open";
+
 export function EnvelopeGate({ config, event, fallbackFontKey, children }: GateProps) {
   const envelope = mergeEnvelope(config);
   const [opened, setOpened] = useState(!envelope.enabled);
@@ -103,6 +106,8 @@ function EnvelopeCover({ envelope, headline, fontKey, onOpen }: CoverProps) {
 
   const open = () => {
     if (opening) return;
+    // Mismo toque que abre el sobre: aquí el navegador permite empezar la música.
+    window.dispatchEvent(new Event(ENVELOPE_OPEN_EVENT));
     if (!use3d || !ready) {
       onOpen();
       return;

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { peopleInputSchema } from "@/features/guests/questions";
 
 // ── Admin: create / edit a guest ────────────────────────────────────────────
 
@@ -22,8 +23,17 @@ export const guestBulkSchema = z.object({
 export type GuestBulkInput = z.infer<typeof guestBulkSchema>;
 
 // Patch: any subset of guest fields, plus optional table assignment
-export const guestPatchSchema = guestInputSchema.partial().extend({
+// Sin valores por defecto: con Zod 4, .partial() sobre un campo con .default() lo
+// rellena igual, y un cambio de mesa o de teléfono dejaba el cupo en 0.
+export const guestPatchSchema = z.object({
+  guest_name: z.string().trim().min(2).max(100).optional(),
+  max_plus_ones: z.number().int().min(0).max(20).optional(),
+  guest_phone: z.string().trim().max(20).optional().nullable(),
+  email: z.string().trim().email().max(120).optional().nullable().or(z.literal("")),
+  group_label: z.string().trim().max(60).optional().nullable(),
   table_id: z.string().uuid().nullable().optional(),
+  // Se mandó un recordatorio por WhatsApp (true) o se quita la marca (false).
+  mark_reminded: z.boolean().optional(),
 });
 export type GuestPatch = z.infer<typeof guestPatchSchema>;
 
@@ -36,6 +46,8 @@ export const publicRsvpSchema = z.object({
   phone: z.string().trim().max(20).optional().nullable(),
   plus_ones: z.number().int().min(0).max(20).default(0),
   attending: z.boolean().default(true),
+  // Titular y acompañantes, con sus respuestas a las preguntas del evento.
+  people: peopleInputSchema.optional(),
   // Honeypot: real users never fill this. Bots do.
   website: z.string().max(0).optional().or(z.literal("")),
 });

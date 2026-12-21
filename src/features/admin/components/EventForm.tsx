@@ -32,6 +32,8 @@ type EventFormProps = {
   guests?: ReactNode;
   /** Enlaces del evento (mesas, moderación, QR…) que van en la barra superior. */
   toolbar?: ReactNode;
+  /** Música de la invitación: se guarda por su cuenta, aparte del formulario. */
+  music?: ReactNode;
 };
 
 function ensureArray<T>(input: unknown): T[] {
@@ -56,7 +58,7 @@ function extractHexFromRgba(v: string): string {
   return "#" + [m[1], m[2], m[3]].map((n) => parseInt(n).toString(16).padStart(2, "0")).join("");
 }
 
-export function EventForm({ mode, eventId, initialValues, guests, toolbar }: EventFormProps) {
+export function EventForm({ mode, eventId, initialValues, guests, toolbar, music }: EventFormProps) {
   const router = useRouter();
   const [tab, setTab] = useState<TabKey>("datos");
   const [replay, setReplay] = useState(0);
@@ -516,6 +518,7 @@ export function EventForm({ mode, eventId, initialValues, guests, toolbar }: Eve
               value={form.envelope}
               onChange={(envelope) => setForm((prev) => ({ ...prev, envelope }))}
             />
+            {music}
 
 
           </section>

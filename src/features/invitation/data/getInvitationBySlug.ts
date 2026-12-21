@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import type { FullInvitation } from "@/features/invitation/types";
+import type { RsvpQuestion } from "@/features/guests/questions";
 import { sanitizeSlugParam } from "@/lib/slug";
 
 export async function getInvitationBySlug(slug: string): Promise<FullInvitation | null> {
@@ -17,10 +18,10 @@ export async function getInvitationBySlug(slug: string): Promise<FullInvitation 
 
   if (!event) return null;
 
-  const [{ data: theme }, { data: blocks }, { data: rsvp }] = await Promise.all([
+  const [{ data: theme }, { data: blocks }, { data: rsvp }, { data: questions }] = await Promise.all([
     supabase
       .from("event_themes")
-      .select("theme_key, palette, typography, block_config, background_image_url, default_background_key")
+      .select("theme_key, palette, typography, block_config, background_image_url, default_background_key, music_url, music_title")
       .eq("event_id", event.id)
       .single(),
     supabase
@@ -33,6 +34,11 @@ export async function getInvitationBySlug(slug: string): Promise<FullInvitation 
       .select("whatsapp_number, message_template, enabled")
       .eq("event_id", event.id)
       .single(),
+    supabase
+      .from("event_rsvp_questions")
+      .select("id, label, kind, options, required")
+      .eq("event_id", event.id)
+      .order("display_order"),
   ]);
 
   const blockList = blocks ?? [];
@@ -65,5 +71,6 @@ export async function getInvitationBySlug(slug: string): Promise<FullInvitation 
     rsvp: rsvp ?? { whatsapp_number: "", message_template: "", enabled: false },
     messages: messagesRes.data ?? [],
     uploads: uploadsRes.data ?? [],
+    questions: (questions as RsvpQuestion[] | null) ?? [],
   };
 }
