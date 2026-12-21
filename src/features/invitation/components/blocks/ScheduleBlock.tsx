@@ -1,6 +1,7 @@
 import type { ScheduleConfig } from "@/features/invitation/types/blocks";
 import type { RenderContext } from "@/features/invitation/components/BlockRenderer";
 import { formatEventTime } from "@/lib/dates";
+import { BlockTitle } from "./ui";
 
 type Props = { config: ScheduleConfig; ctx: RenderContext };
 
@@ -47,11 +48,11 @@ function ChampagneIcon({ className }: { className?: string }) {
 
 const ICONS = [ChurchIcon, RingsIcon, ChampagneIcon] as const;
 
-function HeartMarker() {
+function Marker() {
   return (
-    <span className="relative z-[1] flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-current bg-[var(--inv-card,rgba(255,255,255,0.92))]">
-      <svg viewBox="0 0 24 24" className="h-3 w-3 fill-current opacity-80" aria-hidden>
-        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+    <span className="inv-accent relative z-[1] flex size-6 shrink-0 items-center justify-center bg-[var(--inv-paper)]" aria-hidden>
+      <svg viewBox="0 0 10 10" className="size-2.5">
+        <path d="M5 0 L10 5 L5 10 L0 5 Z" fill="currentColor" />
       </svg>
     </span>
   );
@@ -62,17 +63,14 @@ export function ScheduleBlock({ config, ctx }: Props) {
   if (items.length === 0) return null;
 
   return (
-    <section className="px-4 sm:px-6 pb-8 max-w-lg mx-auto">
-      <h2
-        className="text-2xl sm:text-3xl font-normal text-center mb-10 tracking-wide"
-        style={{ fontFamily: ctx.fontFamily }}
-      >
-        {config.title || "Itinerario"}
-      </h2>
+    <section className="inv-section !max-w-lg">
+      <div className="mb-6 text-center">
+        <BlockTitle>{config.title || "Itinerario"}</BlockTitle>
+      </div>
 
       <div className="relative">
         <div
-          className="pointer-events-none absolute left-1/2 top-3.5 bottom-3.5 w-px -translate-x-1/2 bg-current opacity-30"
+          className="inv-rule pointer-events-none absolute bottom-3 left-1/2 top-3 w-px -translate-x-1/2 !h-auto"
           aria-hidden
         />
 
@@ -84,26 +82,20 @@ export function ScheduleBlock({ config, ctx }: Props) {
 
             const textBlock = (
               <div className={iconOnLeft ? "text-left" : "text-right"}>
-                <p className="text-base sm:text-lg leading-snug" style={{ fontFamily: ctx.fontFamily }}>
-                  {timeLabel}
-                </p>
-                <p className="text-base sm:text-lg leading-snug mt-0.5" style={{ fontFamily: ctx.fontFamily }}>
-                  {item.title}
-                </p>
-                {item.details ? (
-                  <p className="text-xs opacity-50 mt-1 leading-relaxed">{item.details}</p>
-                ) : null}
+                <p className="inv-label">{timeLabel}</p>
+                <p className="inv-heading mt-0.5 text-[1.35rem] sm:text-[1.55rem]">{item.title}</p>
+                {item.details ? <p className="inv-soft mt-1 text-sm leading-relaxed">{item.details}</p> : null}
               </div>
             );
 
             const iconBlock = (
-              <Icon className="h-12 w-12 sm:h-[3.75rem] sm:w-[3.75rem] opacity-75" />
+              <Icon className="inv-accent h-12 w-12 sm:h-[3.75rem] sm:w-[3.75rem]" />
             );
 
             return (
               <li key={i} className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-5">
                 <div className="flex justify-end">{iconOnLeft ? iconBlock : textBlock}</div>
-                <HeartMarker />
+                <Marker />
                 <div className="flex justify-start">{iconOnLeft ? textBlock : iconBlock}</div>
               </li>
             );

@@ -6,6 +6,8 @@ import { buildCalendarTitle, buildGoogleCalendarLink } from "@/features/calendar
 import { BlockRenderer, type RenderContext } from "@/features/invitation/components/BlockRenderer";
 import { DividerBlock } from "@/features/invitation/components/blocks/DividerBlock";
 import { EnvelopeGate } from "@/features/invitation/components/EnvelopeCover";
+import { instrumentSans } from "@/features/landing/fonts";
+import "@/features/invitation/invitation.css";
 
 type InvitationRendererProps = {
   invitation: FullInvitation;
@@ -52,7 +54,8 @@ export function InvitationRenderer({ invitation }: InvitationRendererProps) {
       fallbackFontKey={fontKey}
     >
       <main
-        className={`min-h-screen ${bgUrl ? theme.textClassName : theme.className} relative`}
+        data-theme={theme.key}
+        className={`inv ${instrumentSans.variable} relative isolate min-h-screen`}
         style={
           {
             ...(bgUrl
@@ -60,11 +63,13 @@ export function InvitationRenderer({ invitation }: InvitationRendererProps) {
                   backgroundImage: `url(${bgUrl})`,
                   backgroundSize: "cover",
                   backgroundPosition: "center",
-                  // Avoid background-attachment:fixed — breaks paint/scroll on Safari/iOS/WebViews.
+                  // Sin background-attachment:fixed: rompe el scroll en Safari/iOS.
                 }
               : {}),
-            ...(textColor ? { color: textColor } : {}),
-            "--inv-card": cardBg || "rgba(255,255,255,0.4)",
+            "--inv-heading": fontFamily,
+            // Colores que el usuario sobrescribe en el editor
+            ...(textColor ? { "--inv-ink": textColor, "--inv-soft": textColor } : {}),
+            ...(cardBg ? { "--inv-sheet": cardBg, "--inv-card": cardBg } : {}),
           } as React.CSSProperties
         }
       >
@@ -75,9 +80,7 @@ export function InvitationRenderer({ invitation }: InvitationRendererProps) {
           <link rel="stylesheet" href={buildFontUrl(envelopeFontKey)} />
         ) : null}
 
-        {bgUrl ? (
-          <div className={`fixed inset-0 -z-10 ${theme.overlayClassName}`} aria-hidden />
-        ) : null}
+        {bgUrl ? <div className={theme.overlayClassName} aria-hidden /> : null}
 
         {visibleBlocks.map((block) => (
           <BlockRenderer
@@ -87,8 +90,8 @@ export function InvitationRenderer({ invitation }: InvitationRendererProps) {
           />
         ))}
 
-        {/* ── Footer — always shown ───────────────────────── */}
-        <div className="px-6 pb-16 text-center">
+        {/* ── Cierre: siempre visible ───────────────────────── */}
+        <footer className="inv-section pb-16 text-center">
           <DividerBlock config={{ style: "ornament" }} />
           <a
             href={buildGoogleCalendarLink({
@@ -99,20 +102,12 @@ export function InvitationRenderer({ invitation }: InvitationRendererProps) {
             })}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-current px-6 py-3 text-sm font-semibold opacity-60 hover:opacity-80 transition-opacity mb-10"
+            className="inv-button mt-2"
           >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-              <line x1="16" y1="2" x2="16" y2="6" />
-              <line x1="8" y1="2" x2="8" y2="6" />
-              <line x1="3" y1="10" x2="21" y2="10" />
-            </svg>
-            Agendar en calendario
+            Guardar la fecha en mi calendario
           </a>
-          <p className="text-xs opacity-25 tracking-[0.3em] uppercase block">
-            AvCenter Invitations
-          </p>
-        </div>
+          <p className="mt-12 text-xs inv-soft">Hecha con AvCenter</p>
+        </footer>
       </main>
     </EnvelopeGate>
   );

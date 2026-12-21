@@ -3,31 +3,21 @@ import type { RenderContext } from "@/features/invitation/components/BlockRender
 
 type Props = { config: HotelsConfig; ctx: RenderContext };
 
-export function HotelsBlock({ config, ctx }: Props) {
+export function HotelsBlock({ config }: Props) {
   const items = (config.items ?? []).filter((item) => item.name || item.address);
   if (items.length === 0) return null;
 
   return (
-    <section className="px-4 sm:px-6 pb-6 max-w-2xl mx-auto text-center">
-      <div
-        className="rounded-2xl backdrop-blur-sm p-6 sm:p-8"
-        style={{ background: "var(--inv-card, rgba(255,255,255,0.4))" }}
-      >
-        <div className="mx-auto mb-6 flex max-w-xs items-center gap-4 opacity-30">
-          <span className="h-px flex-1 bg-current" />
-          <p className="text-[0.65rem] tracking-[0.4em] uppercase shrink-0">Hospedaje</p>
-          <span className="h-px flex-1 bg-current" />
-        </div>
+    <section className="inv-section text-center">
+      <div className="inv-sheet">
+        {(config.title || "Hoteles").trim().toLowerCase() !== "hospedaje" ? <p className="inv-label mb-1">Hospedaje</p> : null}
 
-        <h3
-          className="text-2xl sm:text-3xl font-normal tracking-wide mb-3"
-          style={{ fontFamily: ctx.fontFamily }}
-        >
+        <h3 className="inv-heading text-[2rem] sm:text-[2.4rem] mb-3">
           {config.title || "Hoteles"}
         </h3>
 
         {config.message?.trim() ? (
-          <p className="text-sm opacity-55 leading-relaxed max-w-sm mx-auto mb-8 whitespace-pre-line">
+          <p className="inv-soft text-lg leading-relaxed max-w-md mx-auto mb-8 whitespace-pre-line">
             {config.message.trim()}
           </p>
         ) : (
@@ -36,26 +26,23 @@ export function HotelsBlock({ config, ctx }: Props) {
 
         <div className="space-y-8">
           {items.map((item, i) => (
-            <article key={i} className={i > 0 ? "pt-8 border-t border-current/10" : ""}>
+            <article key={i} className={i > 0 ? "pt-8 border-t border-[color-mix(in_srgb,var(--inv-accent)_30%,transparent)]" : ""}>
               {item.name ? (
-                <h4
-                  className="text-xl sm:text-2xl font-normal tracking-wide mb-2"
-                  style={{ fontFamily: ctx.fontFamily }}
-                >
+                <h4 className="inv-heading text-[1.6rem] mb-1">
                   {item.name}
                 </h4>
               ) : null}
 
               {item.address ? (
-                <p className="text-sm opacity-55 leading-relaxed max-w-sm mx-auto">
+                <p className="inv-soft text-lg leading-relaxed max-w-md mx-auto">
                   {item.address}
                 </p>
               ) : null}
 
               {item.discount_code ? (
-                <p className="mt-4 text-[0.65rem] tracking-[0.25em] uppercase opacity-50">
+                <p className="inv-soft mt-4 text-sm">
                   Código de descuento
-                  <span className="mt-1 block text-sm tracking-[0.2em] opacity-90">
+                  <span className="mt-1 block font-mono text-base text-[var(--inv-ink)]">
                     {item.discount_code}
                   </span>
                 </p>
@@ -66,11 +53,9 @@ export function HotelsBlock({ config, ctx }: Props) {
                   href={item.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="group mt-5 inline-flex items-center gap-2 text-[0.65rem] uppercase tracking-[0.35em] opacity-45 transition-opacity hover:opacity-70"
+                  className="inv-link mt-3"
                 >
-                  <span className="h-px w-6 bg-current transition-all group-hover:w-8" />
-                  Ver ubicación
-                  <span className="h-px w-6 bg-current transition-all group-hover:w-8" />
+                  Ver el hotel
                 </a>
               ) : null}
             </article>

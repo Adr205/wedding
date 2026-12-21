@@ -16,7 +16,6 @@ export function FontSelector({
   return (
     <div className="space-y-2">
       {/* Load all preview fonts */}
-      {/* eslint-disable-next-line @next/next/no-page-custom-font */}
       <link rel="stylesheet" href={buildAllFontsUrl()} />
       <label className="block text-sm font-medium">{label}</label>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

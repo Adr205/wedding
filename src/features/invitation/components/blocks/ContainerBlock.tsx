@@ -50,12 +50,12 @@ export function ContainerBlock({ config, ctx }: Props) {
   if (config.layout === "flex") {
     const justify = JUSTIFY_FLEX[config.justify ?? "center"] ?? "justify-center";
     return (
-      <section className="px-4 sm:px-6 pb-4 max-w-5xl mx-auto">
+      <section className="inv-section !max-w-5xl">
         {title ? (
-          <p className="text-xs tracking-[0.3em] uppercase opacity-40 mb-4 text-center">{title}</p>
+          <h2 className="inv-heading mb-5 text-center text-[2rem]">{title}</h2>
         ) : null}
         <div className={`flex flex-wrap ${gap} ${align} ${justify}`}>
-          <ChildBlocks children={children} ctx={ctx} />
+          <ChildBlocks blocks={children} ctx={ctx} />
         </div>
       </section>
     );
@@ -65,23 +65,23 @@ export function ContainerBlock({ config, ctx }: Props) {
   const cols = GRID_COLS[config.columns ?? 2] ?? "grid-cols-1 sm:grid-cols-2";
   const justifyItems = JUSTIFY_GRID[config.justify ?? "start"] ?? "justify-items-start";
   return (
-    <section className="px-4 sm:px-6 pb-4 max-w-5xl mx-auto">
+    <section className="inv-section !max-w-5xl">
       {title ? (
-        <p className="text-xs tracking-[0.3em] uppercase opacity-40 mb-4 text-center">{title}</p>
+        <h2 className="inv-heading mb-5 text-center text-[2rem]">{title}</h2>
       ) : null}
       <div className={`grid ${cols} ${gap} ${align} ${justifyItems}`}>
-        <ChildBlocks children={children} ctx={ctx} />
+        <ChildBlocks blocks={children} ctx={ctx} />
       </div>
     </section>
   );
 }
 
-function ChildBlocks({ children, ctx }: { children: ContainerConfig["children"]; ctx: RenderContext }) {
+function ChildBlocks({ blocks, ctx }: { blocks: ContainerConfig["children"]; ctx: RenderContext }) {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { BlockRenderer } = require("@/features/invitation/components/BlockRenderer") as typeof import("@/features/invitation/components/BlockRenderer");
   return (
     <>
-      {children.map((block, i) => (
+      {blocks.map((block, i) => (
         <div key={block.id ?? i} className="min-w-0">
           <BlockRenderer block={block} ctx={ctx} />
         </div>

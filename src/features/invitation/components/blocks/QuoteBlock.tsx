@@ -3,22 +3,13 @@ import type { RenderContext } from "@/features/invitation/components/BlockRender
 
 type Props = { config: QuoteConfig; ctx: RenderContext };
 
-export function QuoteBlock({ config, ctx }: Props) {
+export function QuoteBlock({ config }: Props) {
   if (!config.text) return null;
   return (
-    <section className="px-6 py-8 max-w-2xl mx-auto text-center">
+    <section className="inv-section text-center">
       <blockquote>
-        <p
-          className="text-2xl sm:text-3xl font-medium leading-relaxed italic opacity-75"
-          style={{ fontFamily: ctx.fontFamily }}
-        >
-          &ldquo;{config.text}&rdquo;
-        </p>
-        {config.author ? (
-          <footer className="mt-4 text-sm opacity-40 tracking-widest uppercase">
-            — {config.author}
-          </footer>
-        ) : null}
+        <p className="inv-heading text-[1.7rem] italic leading-snug sm:text-[2.1rem]">&ldquo;{config.text}&rdquo;</p>
+        {config.author ? <footer className="inv-soft mt-5 text-base">— {config.author}</footer> : null}
       </blockquote>
     </section>
   );

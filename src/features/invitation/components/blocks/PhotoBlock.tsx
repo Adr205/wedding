@@ -15,8 +15,8 @@ export function PhotoBlock({ config }: Props) {
   const heightClass = HEIGHT_CLASS[config.height ?? "md"];
 
   return (
-    <section className={`py-2 ${display === "contained" ? "px-4 sm:px-6 max-w-3xl mx-auto" : ""}`}>
-      <figure className={`overflow-hidden bg-white/20 ${display === "contained" ? "rounded-2xl" : ""}`}>
+    <section className={`py-6 ${display === "contained" ? "px-5 sm:px-6 max-w-3xl mx-auto" : ""}`}>
+      <figure className={display === "contained" ? "inv-photo" : "overflow-hidden"}>
         <div className={`relative w-full ${heightClass}`}>
           <Image
             src={config.image_url}
@@ -26,7 +26,7 @@ export function PhotoBlock({ config }: Props) {
           />
         </div>
         {config.caption ? (
-          <figcaption className="px-4 py-2 text-xs opacity-50 text-center">
+          <figcaption className="inv-label px-4 py-3 text-center">
             {config.caption}
           </figcaption>
         ) : null}

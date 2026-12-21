@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AdminPageHeader } from "@/features/admin/components/AdminPageHeader";
 import { ModerationManager } from "@/features/admin/components/ModerationManager";
 import { getEventBundle } from "@/features/admin/data/events";
 import { listMessages, listUploads } from "@/features/admin/data/community";
@@ -23,25 +23,14 @@ export default async function ModerationPage({ params }: ModerationPageProps) {
   if (!bundle) {
     return (
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-4 px-6 py-10">
-        <h1 className="text-3xl font-bold">Evento no encontrado</h1>
+        <h1 className="adm-serif text-4xl">No encontramos esta invitación</h1>
       </main>
     );
   }
 
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-6 py-10">
-      <div className="flex items-center gap-4">
-        <Link
-          href={`/admin/events/${id}`}
-          className="text-sm text-zinc-500 hover:text-zinc-800 transition-colors"
-        >
-          ← Editar evento
-        </Link>
-        <h1 className="text-3xl font-bold">Moderación</h1>
-      </div>
-      <p className="text-sm text-zinc-500 dark:text-zinc-400">
-        Aprueba o elimina los mensajes y fotos que envían tus invitados. Solo lo aprobado se muestra en la invitación.
-      </p>
+    <main className="mx-auto w-full max-w-5xl flex-1 space-y-8 px-4 py-10 sm:px-6">
+      <AdminPageHeader backHref={`/admin/events/${id}`} backLabel={`Volver a ${bundle.title}`} title="Moderación" help="Aprueba o quita los mensajes y fotos de tus invitados. En la invitación solo aparece lo aprobado." />
 
       <ModerationManager eventId={id} initialMessages={messages} initialUploads={uploads} />
     </main>

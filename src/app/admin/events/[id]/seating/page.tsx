@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AdminPageHeader } from "@/features/admin/components/AdminPageHeader";
 import { SeatingManager } from "@/features/admin/components/SeatingManager";
 import { getEventBundle } from "@/features/admin/data/events";
 import { listGuests } from "@/features/admin/data/guests";
@@ -24,25 +24,14 @@ export default async function SeatingPage({ params }: SeatingPageProps) {
   if (!bundle) {
     return (
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-4 px-6 py-10">
-        <h1 className="text-3xl font-bold">Evento no encontrado</h1>
+        <h1 className="adm-serif text-4xl">No encontramos esta invitación</h1>
       </main>
     );
   }
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-6 py-10">
-      <div className="flex items-center gap-4">
-        <Link
-          href={`/admin/events/${id}`}
-          className="text-sm text-zinc-500 hover:text-zinc-800 transition-colors"
-        >
-          ← Editar evento
-        </Link>
-        <h1 className="text-3xl font-bold">Distribución de mesas</h1>
-      </div>
-      <p className="text-sm text-zinc-500 dark:text-zinc-400">
-        Arrastra invitados a las mesas. Puedes asignar a cualquier invitado, haya confirmado o no.
-      </p>
+    <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-10 sm:px-6">
+      <AdminPageHeader backHref={`/admin/events/${id}`} backLabel={`Volver a ${bundle.title}`} title="Mesas" help="Arrastra a tus invitados a las mesas. Puedes sentar a cualquiera, haya confirmado o no." />
 
       <SeatingManager
         eventId={id}

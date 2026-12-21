@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 import {
   DndContext,
   closestCenter,
@@ -25,7 +25,8 @@ import {
   type BlockType,
   type BlockAnimation,
   BLOCK_LABELS,
-  ADDABLE_BLOCK_TYPES,
+  BLOCK_GROUPS,
+  BLOCK_HINTS,
   ANIMATION_LABELS,
   CHILD_BLOCK_TYPES,
   type GalleryImage,
@@ -88,18 +89,19 @@ function defaultConfig(type: BlockType): Record<string, unknown> {
   }
 }
 
+// Los campos toman su estilo de admin.css (.adm input/select/textarea).
 function inp(cls = "") {
-  return `rounded-lg border border-zinc-300 p-2 text-sm dark:border-zinc-600 dark:bg-zinc-800 ${cls}`;
+  return `w-full min-w-0 ${cls}`;
 }
 
 // ── Animation selector — shared ─────────────────────────────────────────────
 
 function AnimationSelect({ value, onChange }: { value?: BlockAnimation; onChange: (v: BlockAnimation) => void }) {
   return (
-    <label className="flex items-center gap-2 text-xs text-zinc-500">
-      <span className="shrink-0">Animación:</span>
+    <label className="flex flex-col gap-1 text-sm">
+      Animación al aparecer
       <select
-        className="rounded-md border border-zinc-200 bg-white px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800"
+        className={inp()}
         value={value ?? "none"}
         onChange={(e) => onChange(e.target.value as BlockAnimation)}
       >
@@ -185,7 +187,6 @@ function ConfigPanel({
   const cfg = block.config as any;
   const set = useCallback(
     (key: string, value: unknown) => onChange({ ...cfg, [key]: value }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [cfg, onChange],
   );
 
@@ -193,8 +194,8 @@ function ConfigPanel({
     case "hero":
       return (
         <div className="space-y-2">
-          <p className="text-xs text-zinc-400">
-            El encabezado usa el título, nombres y fecha configurados en la sección superior.
+          <p className="adm-help">
+            La portada usa el título, los nombres y la fecha de la pestaña Datos.
           </p>
           <label className="flex items-center gap-2 text-sm cursor-pointer">
             <input
@@ -826,8 +827,6 @@ function ConfigPanel({
 function SortableBlockItem({
   block,
   dndId,
-  index,
-  total,
   expanded,
   onToggleExpand,
   onToggleEnabled,
@@ -857,23 +856,28 @@ function SortableBlockItem({
   };
 
   const isHero = block.block_type === "hero";
+  const label = BLOCK_LABELS[block.block_type];
+  const summary =
+    block.block_type === "text" && block.config.heading
+      ? String(block.config.heading)
+      : block.block_type === "quote" && block.config.text
+        ? `“${String(block.config.text)}”`
+        : typeof block.config.title === "string" && block.config.title
+          ? String(block.config.title)
+          : BLOCK_HINTS[block.block_type];
 
   return (
     <div
       ref={setNodeRef}
       style={style}
-      className={`rounded-xl border ${
-        block.enabled ? "border-zinc-200 dark:border-zinc-700" : "border-zinc-200/50 opacity-60 dark:border-zinc-700/50"
-      } bg-zinc-50 dark:bg-zinc-800/50`}
+      className={`adm-block ${expanded ? "is-open" : ""} ${block.enabled ? "" : "is-hidden"}`}
     >
-      {/* Header */}
-      <div className="flex items-center gap-2 p-3">
-        {/* Drag handle */}
+      <div className="flex items-center gap-1 py-1.5 pl-1 pr-2">
         <button
           type="button"
-          className="flex h-8 w-8 shrink-0 cursor-grab items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-200 hover:text-zinc-700 active:cursor-grabbing touch-none dark:hover:bg-zinc-700"
+          className="adm-icon cursor-grab touch-none active:cursor-grabbing"
           title="Arrastrar para reordenar"
-          aria-label="Arrastrar para reordenar"
+          aria-label={`Mover ${label}`}
           {...attributes}
           {...listeners}
         >
@@ -887,48 +891,53 @@ function SortableBlockItem({
           </svg>
         </button>
 
-        {/* Label */}
-        <button type="button" onClick={onToggleExpand} className="flex-1 text-left text-sm font-medium truncate">
-          {BLOCK_LABELS[block.block_type]}
-          {block.block_type === "text" && block.config.heading ? (
-            <span className="ml-2 text-zinc-400 font-normal">— {String(block.config.heading).slice(0, 30)}</span>
-          ) : null}
-          {block.block_type === "quote" && block.config.text ? (
-            <span className="ml-2 text-zinc-400 font-normal">— &ldquo;{String(block.config.text).slice(0, 25)}&rdquo;</span>
-          ) : null}
-        </button>
-
-        {/* Visible toggle */}
         <button
           type="button"
-          onClick={onToggleEnabled}
-          className={`text-xs px-2 py-0.5 rounded-full border transition-colors ${
-            block.enabled
-              ? "border-emerald-300 text-emerald-700 bg-emerald-50"
-              : "border-zinc-300 text-zinc-400"
-          }`}
+          onClick={onToggleExpand}
+          aria-expanded={expanded}
+          className="flex min-h-11 min-w-0 flex-1 items-baseline gap-3 text-left"
         >
-          {block.enabled ? "Visible" : "Oculto"}
+          <span className="adm-serif shrink-0 text-xl leading-none">{label}</span>
+          <span className="adm-help truncate">{summary}</span>
         </button>
 
-        {/* Expand */}
-        <button type="button" onClick={onToggleExpand} className="text-zinc-400 hover:text-zinc-700 px-1 text-sm">
-          {expanded ? "▾" : "▸"}
+        <button
+          type="button"
+          role="switch"
+          aria-checked={block.enabled}
+          aria-label={`Mostrar ${label} en la invitación`}
+          onClick={onToggleEnabled}
+          className="adm-switch"
+        >
+          <span aria-hidden />
         </button>
 
-        {/* Delete */}
+        <button
+          type="button"
+          onClick={onToggleExpand}
+          aria-label={expanded ? `Cerrar ${label}` : `Editar ${label}`}
+          className="adm-icon"
+        >
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden className="adm-chevron">
+            <path d="M4 6l4 4 4-4" />
+          </svg>
+        </button>
+
         {!isHero ? (
-          <button type="button" onClick={onRemove} className="text-rose-400 hover:text-rose-600 text-sm px-1">
-            ✕
+          <button type="button" onClick={onRemove} aria-label={`Quitar ${label}`} className="adm-icon adm-icon--danger">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+              <path d="M4 4l8 8M12 4l-8 8" />
+            </svg>
           </button>
         ) : null}
       </div>
 
-      {/* Config panel */}
       {expanded ? (
-        <div className="border-t border-zinc-200 dark:border-zinc-700 p-3 space-y-3">
-          <AnimationSelect value={block.animation} onChange={onUpdateAnimation} />
+        <div className="adm-block-body space-y-4 border-t border-[var(--line)] px-4 pb-5 pt-4">
           <ConfigPanel block={block} onChange={onUpdateConfig} />
+          <div className="max-w-xs border-t border-dashed border-[var(--line)] pt-4">
+            <AnimationSelect value={block.animation} onChange={onUpdateAnimation} />
+          </div>
         </div>
       ) : null}
     </div>
@@ -951,12 +960,11 @@ export function PageBlocksEditor({ blocks, onChange }: Props) {
     blocks.map((b) => b.id ?? crypto.randomUUID()),
   );
 
-  useEffect(() => {
-    if (dndKeys.length === blocks.length) return;
-    setDndKeys((prev) =>
-      blocks.map((block, i) => prev[i] ?? block.id ?? crypto.randomUUID()),
-    );
-  }, [blocks, dndKeys.length]);
+  // Si los bloques cambian desde fuera, se ajustan las claves durante el render
+  // (patrón de React para estado derivado, sin un efecto que vuelva a renderizar).
+  if (dndKeys.length !== blocks.length) {
+    setDndKeys(blocks.map((block, i) => dndKeys[i] ?? block.id ?? crypto.randomUUID()));
+  }
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -1028,44 +1036,54 @@ export function PageBlocksEditor({ blocks, onChange }: Props) {
   }
 
   return (
-    <section className="space-y-2 rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
-      <div className="flex items-center justify-between mb-3">
+    <section className="adm-panel space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="font-semibold">Bloques de la página</h3>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            Arrastra el ícono de puntos para cambiar el orden.
+          <h2 className="adm-serif text-2xl leading-tight">Secciones de la invitación</h2>
+          <p className="adm-help mt-1">
+            Ábrelas para editarlas. Arrastra los puntos para cambiar el orden; el interruptor las oculta sin borrarlas.
           </p>
         </div>
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => setShowAddMenu((v) => !v)}
-            className="rounded-lg bg-zinc-900 text-white px-3 py-1.5 text-sm font-medium hover:bg-zinc-700 transition-colors"
-          >
-            + Agregar bloque
-          </button>
-          {showAddMenu ? (
-            <div className="absolute right-0 top-full mt-1 z-10 w-52 rounded-xl border border-zinc-200 bg-white shadow-lg dark:border-zinc-700 dark:bg-zinc-900 max-h-72 overflow-y-auto">
-              {ADDABLE_BLOCK_TYPES.map((type) => (
-                <button
-                  key={type}
-                  type="button"
-                  onClick={() => addBlock(type)}
-                  className="w-full text-left px-4 py-2.5 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 first:rounded-t-xl last:rounded-b-xl transition-colors"
-                >
-                  {BLOCK_LABELS[type]}
-                </button>
-              ))}
-            </div>
-          ) : null}
-        </div>
+        <button
+          type="button"
+          onClick={() => setShowAddMenu((v) => !v)}
+          aria-expanded={showAddMenu}
+          aria-controls="add-section-picker"
+          className="adm-button"
+        >
+          {showAddMenu ? "Cerrar" : "Agregar sección"}
+        </button>
       </div>
 
+      {showAddMenu ? (
+        <div id="add-section-picker" className="space-y-5 border border-[var(--line)] bg-[#fffdf9] p-4">
+          {BLOCK_GROUPS.map((group) => (
+            <div key={group.label}>
+              <p className="adm-help mb-2 font-medium">{group.label}</p>
+              <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                {group.types.map((type) => (
+                  <button
+                    key={type}
+                    type="button"
+                    onClick={() => addBlock(type)}
+                    className="adm-choice px-3 py-2.5 text-left"
+                  >
+                    <span className="adm-serif block text-lg leading-tight">{BLOCK_LABELS[type]}</span>
+                    <span className="adm-help block text-[0.82rem]">{BLOCK_HINTS[type]}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : null}
+
       {blocks.length === 0 ? (
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">No hay bloques. Agrega uno.</p>
+        <p className="adm-help">Todavía no hay secciones. Empieza por la portada.</p>
       ) : null}
 
       <DndContext
+        id="page-blocks-dnd"
         sensors={sensors}
         collisionDetection={closestCenter}
         onDragStart={handleDragStart}
@@ -1096,7 +1114,7 @@ export function PageBlocksEditor({ blocks, onChange }: Props) {
         </SortableContext>
         <DragOverlay>
           {activeId ? (
-            <div className="rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm font-medium shadow-lg dark:border-zinc-600 dark:bg-zinc-800">
+            <div className="adm-block adm-serif px-4 py-3 text-xl shadow-lg">
               {BLOCK_LABELS[blocks[dndKeys.indexOf(activeId)]?.block_type ?? "text"]}
             </div>
           ) : null}

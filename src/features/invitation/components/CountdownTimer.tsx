@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+
+const noopSubscribe = () => () => {};
 
 type TimeLeft = {
   days: number;
@@ -22,15 +24,16 @@ function getTimeLeft(targetDate: string): TimeLeft {
 
 type CountdownTimerProps = {
   targetDate: string;
+  /** Ya no se usa: la tipografía sale de --inv-heading. Se conserva para no romper llamadas. */
   headingFont?: string;
 };
 
-export function CountdownTimer({ targetDate, headingFont }: CountdownTimerProps) {
+export function CountdownTimer({ targetDate }: CountdownTimerProps) {
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() => getTimeLeft(targetDate));
-  const [mounted, setMounted] = useState(false);
+  // En el servidor se pinta "00" y en el navegador el tiempo real, sin desajuste de hidratación.
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
   useEffect(() => {
-    setMounted(true);
     const interval = setInterval(() => {
       setTimeLeft(getTimeLeft(targetDate));
     }, 1000);
@@ -44,52 +47,30 @@ export function CountdownTimer({ targetDate, headingFont }: CountdownTimerProps)
     timeLeft.minutes === 0 &&
     timeLeft.seconds === 0;
 
-  const fontStyle = headingFont
-    ? { fontFamily: `${headingFont}, Georgia, serif` }
-    : { fontFamily: "var(--font-playfair), Georgia, serif" };
-
   if (isPast) {
-    return (
-      <div className="text-center py-6">
-        <p className="text-2xl opacity-70" style={fontStyle}>
-          ¡El gran día ha llegado! 🎉
-        </p>
-      </div>
-    );
+    return <p className="inv-heading text-[2rem]">¡Hoy es el gran día!</p>;
   }
 
   const units = [
-    { label: "Días", value: timeLeft.days },
-    { label: "Horas", value: timeLeft.hours },
-    { label: "Min", value: timeLeft.minutes },
-    { label: "Seg", value: timeLeft.seconds },
+    { label: "días", value: timeLeft.days },
+    { label: "horas", value: timeLeft.hours },
+    { label: "minutos", value: timeLeft.minutes },
+    { label: "segundos", value: timeLeft.seconds },
   ];
 
   return (
-    <div className="text-center py-8">
-      <p className="text-xs tracking-[0.35em] uppercase opacity-40 mb-5">
-        Cuenta regresiva al gran día
-      </p>
-      <div className="flex items-start justify-center gap-2 sm:gap-4">
+    <div>
+      <p className="inv-label mb-5">Faltan</p>
+      <div className="mx-auto grid max-w-md grid-cols-4">
         {units.map(({ label, value }, i) => (
-          <div key={label} className="flex items-start gap-2 sm:gap-4">
-            <div className="flex flex-col items-center">
-              <div className="bg-black/15 backdrop-blur-sm border border-white/20 rounded-xl px-3 py-3 min-w-[58px] sm:min-w-[72px]">
-                <p
-                  className="text-3xl sm:text-4xl font-bold tabular-nums leading-none text-center"
-                  style={fontStyle}
-                  suppressHydrationWarning
-                >
-                  {mounted ? String(value).padStart(2, "0") : "00"}
-                </p>
-              </div>
-              <p className="text-[10px] uppercase tracking-widest opacity-45 mt-2">{label}</p>
-            </div>
-            {i < units.length - 1 ? (
-              <p className="text-2xl font-bold opacity-30 mt-2.5" style={fontStyle}>
-                :
-              </p>
-            ) : null}
+          <div
+            key={label}
+            className={`flex flex-col items-center px-1 ${i > 0 ? "border-l border-[color-mix(in_srgb,var(--inv-accent)_35%,transparent)]" : ""}`}
+          >
+            <p className="inv-heading text-[2.6rem] leading-none tabular-nums sm:text-[3.2rem]" suppressHydrationWarning>
+              {mounted ? String(value).padStart(2, "0") : "00"}
+            </p>
+            <p className="inv-soft mt-2 text-sm">{label}</p>
           </div>
         ))}
       </div>

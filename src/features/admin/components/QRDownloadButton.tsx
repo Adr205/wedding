@@ -32,7 +32,7 @@ export function QRDownloadButton({ eventId, slug }: QRDownloadButtonProps) {
       type="button"
       onClick={download}
       disabled={loading}
-      className="inline-flex items-center gap-2 rounded-xl border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-60 transition-colors dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-800"
+      className="adm-ghost text-sm disabled:opacity-60"
     >
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <rect x="3" y="3" width="7" height="7" rx="1" />

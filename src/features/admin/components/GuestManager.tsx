@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
+
+const noopSubscribe = () => () => {};
 import { toast } from "sonner";
 import type { EventGuest } from "@/features/admin/data/guests";
 
@@ -56,8 +58,10 @@ export function GuestManager({ eventId, slug, eventTitle, isPublished, initialGu
     };
   }, [guests]);
 
+  // En el servidor no hay dominio; el enlace completo aparece al hidratar, sin desajuste.
+  const origin = useSyncExternalStore(noopSubscribe, () => window.location.origin, () => "");
+
   function inviteLink(g: EventGuest) {
-    const origin = typeof window !== "undefined" ? window.location.origin : "";
     return `${origin}/i/${slug}?g=${g.invite_token}`;
   }
 

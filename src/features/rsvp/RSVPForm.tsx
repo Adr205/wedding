@@ -17,7 +17,7 @@ type Prefill = {
   table_name: string | null;
 };
 
-export function RSVPForm({ slug, ctaClassName, headingFont }: RSVPFormProps) {
+export function RSVPForm({ slug, ctaClassName }: RSVPFormProps) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [plusOnes, setPlusOnes] = useState(0);
@@ -32,7 +32,6 @@ export function RSVPForm({ slug, ctaClassName, headingFont }: RSVPFormProps) {
   const [nameLocked, setNameLocked] = useState(false);
   const [tableName, setTableName] = useState<string | null>(null);
 
-  const fontStyle = headingFont ? { fontFamily: `'${headingFont}', Georgia, serif` } : undefined;
 
   // Read personalized token from the URL and prefill the guest's data.
   useEffect(() => {
@@ -99,13 +98,12 @@ export function RSVPForm({ slug, ctaClassName, headingFont }: RSVPFormProps) {
   if (state === "success") {
     return (
       <div className="text-center py-6 px-4">
-        <p className="text-4xl mb-3">🎉</p>
-        <p className="text-xl font-semibold mb-1" style={fontStyle}>
+                <p className="inv-heading mb-2 text-[2rem]">
           ¡Confirmado!
         </p>
-        <p className="text-sm opacity-60">Gracias {name}, te esperamos con mucho gusto.</p>
+        <p className="inv-soft text-lg">Gracias {name}, te esperamos con mucho gusto.</p>
         {tableName ? (
-          <p className="mt-3 inline-block rounded-full border border-current px-4 py-1.5 text-sm opacity-80">
+          <p className="mt-5 inline-block border border-[color-mix(in_srgb,var(--inv-accent)_60%,transparent)] px-5 py-2">
             Tu mesa: <strong>{tableName}</strong>
           </p>
         ) : null}
@@ -116,11 +114,10 @@ export function RSVPForm({ slug, ctaClassName, headingFont }: RSVPFormProps) {
   if (state === "declined") {
     return (
       <div className="text-center py-6 px-4">
-        <p className="text-4xl mb-3">💌</p>
-        <p className="text-xl font-semibold mb-1" style={fontStyle}>
+                <p className="inv-heading mb-2 text-[2rem]">
           Gracias por avisar
         </p>
-        <p className="text-sm opacity-60">Te vamos a extrañar, {name || "esperamos verte pronto"}.</p>
+        <p className="inv-soft text-lg">Te vamos a extrañar, {name || "esperamos verte pronto"}.</p>
       </div>
     );
   }
@@ -135,8 +132,8 @@ export function RSVPForm({ slug, ctaClassName, headingFont }: RSVPFormProps) {
       }}
       className="w-full max-w-sm mx-auto space-y-3"
     >
-      <div className="flex flex-col gap-1">
-        <label className="text-xs opacity-50 uppercase tracking-widest">Tu nombre</label>
+      <div className="flex flex-col gap-1.5 text-left">
+        <label className="inv-field-label">Tu nombre</label>
         <input
           type="text"
           required
@@ -146,29 +143,29 @@ export function RSVPForm({ slug, ctaClassName, headingFont }: RSVPFormProps) {
           placeholder="Nombre completo"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className={`w-full rounded-xl border border-white/30 bg-white/20 backdrop-blur-sm px-4 py-3 text-sm placeholder:opacity-40 focus:outline-none focus:ring-2 focus:ring-white/50 ${nameLocked ? "opacity-80 cursor-default" : ""}`}
+          className={`inv-field ${nameLocked ? "opacity-80 cursor-default" : ""}`}
         />
       </div>
 
-      <div className="flex flex-col gap-1">
-        <label className="text-xs opacity-50 uppercase tracking-widest">Teléfono (opcional)</label>
+      <div className="flex flex-col gap-1.5 text-left">
+        <label className="inv-field-label">Teléfono (opcional)</label>
         <input
           type="tel"
           maxLength={20}
           placeholder="+52 000 000 0000"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          className="w-full rounded-xl border border-white/30 bg-white/20 backdrop-blur-sm px-4 py-3 text-sm placeholder:opacity-40 focus:outline-none focus:ring-2 focus:ring-white/50"
+          className="inv-field"
         />
       </div>
 
       {maxPlusOnes > 0 ? (
-        <div className="flex flex-col gap-1">
-          <label className="text-xs opacity-50 uppercase tracking-widest">Acompañantes</label>
+        <div className="flex flex-col gap-1.5 text-left">
+          <label className="inv-field-label">Acompañantes</label>
           <select
             value={plusOnes}
             onChange={(e) => setPlusOnes(Number(e.target.value))}
-            className="w-full rounded-xl border border-white/30 bg-white/20 backdrop-blur-sm px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-white/50"
+            className="inv-field"
           >
             {Array.from({ length: plusOnesOptions }, (_, i) => (
               <option key={i} value={i}>
@@ -192,13 +189,13 @@ export function RSVPForm({ slug, ctaClassName, headingFont }: RSVPFormProps) {
       />
 
       {state === "error" ? (
-        <p className="text-sm text-red-300 text-center">{errorMsg}</p>
+        <p className="text-sm text-[#b3261e] text-center">{errorMsg}</p>
       ) : null}
 
       <button
         type="submit"
         disabled={state === "loading"}
-        className={`w-full rounded-full px-6 py-3 font-semibold text-sm transition-all disabled:opacity-60 ${ctaClassName}`}
+        className={`w-full disabled:opacity-60 ${ctaClassName}`}
       >
         {state === "loading" ? "Enviando…" : "Confirmar asistencia"}
       </button>
@@ -208,7 +205,7 @@ export function RSVPForm({ slug, ctaClassName, headingFont }: RSVPFormProps) {
           type="button"
           disabled={state === "loading"}
           onClick={() => submit(false)}
-          className="w-full rounded-full px-6 py-2 text-sm opacity-60 hover:opacity-90 transition-opacity disabled:opacity-40 underline"
+          className="inv-link inv-soft w-full justify-center disabled:opacity-40"
         >
           No podré asistir
         </button>

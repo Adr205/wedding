@@ -24,36 +24,24 @@ export function LocationBlock({ config, ctx }: Props) {
       : null;
 
   return (
-    <section className="px-4 sm:px-6 pb-6 max-w-2xl mx-auto text-center">
-      <div
-        className="rounded-2xl backdrop-blur-sm p-6 sm:p-8"
-        style={{ background: "var(--inv-card, rgba(255,255,255,0.4))" }}
-      >
-        <div className="mx-auto mb-6 flex max-w-xs items-center gap-4 opacity-30">
-          <span className="h-px flex-1 bg-current" />
-          <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current shrink-0" aria-hidden>
-            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
-          </svg>
-          <span className="h-px flex-1 bg-current" />
-        </div>
+    <section className="inv-section text-center">
+      <div className="inv-sheet">
+        <p className="inv-label mb-1">Dónde</p>
 
         {config.label ? (
-          <h3
-            className="text-2xl sm:text-3xl font-normal tracking-wide mb-3"
-            style={{ fontFamily: ctx.fontFamily }}
-          >
+          <h3 className="inv-heading text-[2rem] sm:text-[2.4rem] mb-3">
             {config.label}
           </h3>
         ) : null}
 
         {config.address ? (
-          <p className="text-sm opacity-55 leading-relaxed max-w-sm mx-auto">
+          <p className="inv-soft text-lg leading-relaxed max-w-md mx-auto">
             {config.address}
           </p>
         ) : null}
 
         {config.starts_at ? (
-          <p className="text-xs opacity-40 mt-2 tracking-[0.2em] uppercase">
+          <p className="inv-label mt-2 first-letter:uppercase">
             {formatEventWeekdayShort(config.starts_at, ctx.event.timezone)}
           </p>
         ) : null}
@@ -63,21 +51,14 @@ export function LocationBlock({ config, ctx }: Props) {
             href={mapsHref}
             target="_blank"
             rel="noreferrer"
-            className="group mt-7 inline-flex flex-col items-center gap-2 transition-opacity hover:opacity-70"
+            className="inv-button mt-7"
           >
-            <span className="text-lg tracking-wide" style={{ fontFamily: ctx.fontFamily }}>
-              Ver ubicación
-            </span>
-            <span className="flex items-center gap-2 text-[0.65rem] uppercase tracking-[0.35em] opacity-45">
-              <span className="h-px w-6 bg-current transition-all group-hover:w-8" />
-              Abrir en Maps
-              <span className="h-px w-6 bg-current transition-all group-hover:w-8" />
-            </span>
+            Abrir en Maps
           </a>
         ) : null}
 
         {showMap && config.address ? (
-          <div className="relative mt-8 h-48 sm:h-56 rounded-xl overflow-hidden opacity-90">
+          <div className="inv-photo relative mt-8 h-48 sm:h-56">
             <iframe
               src={buildMapsEmbedUrl(config.address, config.maps_url)}
               width="100%"

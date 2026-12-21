@@ -1,0 +1,199 @@
+/*
+ * Estilo de la invitación, en el mismo lenguaje que la landing: papel, tinta y un acento.
+ * Cada tema solo cambia estas variables; los bloques las usan y nunca colores fijos.
+ */
+
+.inv {
+  --inv-paper: #f6f1ea;   /* fondo */
+  --inv-sheet: #fbf8f3;   /* hojas (tarjetas) */
+  --inv-ink: #2b2320;     /* texto */
+  --inv-soft: #6b5d55;    /* texto secundario */
+  --inv-accent: #9a7640;  /* detalles: ornamentos, líneas, etiquetas */
+  --inv-ease: cubic-bezier(0.23, 1, 0.32, 1);
+
+  background-color: var(--inv-paper);
+  color: var(--inv-ink);
+  font-family: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Temas ─────────────────────────────────────────────── */
+.inv[data-theme="floral"] {
+  --inv-paper: #f7eded;
+  --inv-sheet: #fdf7f6;
+  --inv-ink: #3a2128;
+  --inv-soft: #765860;
+  --inv-accent: #a35d6a;
+}
+.inv[data-theme="golden"] {
+  --inv-paper: #f5eedf;
+  --inv-sheet: #fcf8ef;
+  --inv-ink: #33270f;
+  --inv-soft: #6d5a3c;
+  --inv-accent: #a8802f;
+}
+.inv[data-theme="modern"] {
+  --inv-paper: #1b1918;
+  --inv-sheet: #252220;
+  --inv-ink: #f1ece6;
+  --inv-soft: #b5aca3;
+  --inv-accent: #c9a86a;
+}
+
+/* Grano de papel sobre toda la invitación. */
+.inv::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0.3;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.inv[data-theme="modern"]::before {
+  mix-blend-mode: screen;
+  opacity: 0.1;
+}
+
+/* Con foto de fondo: un velo del color del papel para que el texto se lea. */
+.inv-veil {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  background: color-mix(in srgb, var(--inv-paper) 55%, transparent);
+}
+
+/* ── Piezas ────────────────────────────────────────────── */
+.inv-heading {
+  font-family: var(--inv-heading, "Cormorant Garamond"), Georgia, serif;
+  font-weight: 500;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.inv-section {
+  margin-inline: auto;
+  max-width: 40rem;
+  padding: clamp(2rem, 6vw, 3.5rem) 1.25rem;
+}
+
+/* Hoja de papel: fondo un poco más claro, borde fino interior como la tarjeta del sobre. */
+.inv-sheet {
+  position: relative;
+  background: var(--inv-sheet);
+  border-radius: 6px;
+  padding: clamp(1.75rem, 6vw, 3rem) clamp(1.25rem, 5vw, 2.5rem);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--inv-ink) 6%, transparent),
+    0 18px 40px -28px color-mix(in srgb, var(--inv-ink) 45%, transparent);
+}
+.inv-sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--inv-accent) 28%, transparent);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.inv-soft {
+  color: var(--inv-soft);
+}
+
+.inv-accent {
+  color: var(--inv-accent);
+}
+
+/* Etiqueta pequeña sobre un título: en cursiva y en minúsculas, no en mayúsculas espaciadas. */
+.inv-label {
+  font-family: var(--inv-heading, "Cormorant Garamond"), Georgia, serif;
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--inv-accent);
+}
+
+.inv-rule {
+  display: block;
+  height: 1px;
+  background: color-mix(in srgb, var(--inv-accent) 45%, transparent);
+}
+
+/* Botón principal: esquinas cortadas, como en la landing. */
+.inv-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1.6rem;
+  border-radius: 0 !important;
+  background: var(--inv-ink) !important;
+  color: var(--inv-paper) !important;
+  font-weight: 560;
+  letter-spacing: 0.01em;
+  clip-path: polygon(0.7rem 0, 100% 0, 100% calc(100% - 0.7rem), calc(100% - 0.7rem) 100%, 0 100%, 0 0.7rem);
+  transition: transform 160ms var(--inv-ease), opacity 160ms var(--inv-ease);
+}
+.inv-button:hover {
+  opacity: 0.88;
+}
+.inv-button:active {
+  transform: scale(0.98);
+}
+
+/* Enlace secundario subrayado (Agendar, Cómo llegar…). */
+.inv-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  font-weight: 520;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--inv-accent) 70%, transparent);
+  text-underline-offset: 0.3em;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 160ms var(--inv-ease);
+}
+.inv-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Campos de formulario (confirmación, mensajes, fotos). */
+.inv-field {
+  width: 100%;
+  min-height: 3rem;
+  border: 1px solid color-mix(in srgb, var(--inv-ink) 22%, transparent);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--inv-sheet) 70%, transparent);
+  padding: 0.7rem 0.9rem;
+  font-size: 1rem;
+  color: var(--inv-ink);
+  outline: none;
+  transition: border-color 160ms var(--inv-ease);
+}
+.inv-field:focus {
+  border-color: var(--inv-ink);
+}
+.inv-field::placeholder {
+  color: var(--inv-soft);
+  opacity: 0.7;
+}
+.inv-field-label {
+  font-size: 0.875rem;
+  color: var(--inv-soft);
+}
+
+.inv-photo {
+  border-radius: 4px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--inv-ink) 8%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inv-button,
+  .inv-link,
+  .inv-field {
+    transition: none;
+  }
+}

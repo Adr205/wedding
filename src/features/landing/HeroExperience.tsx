@@ -7,7 +7,7 @@ import { useRange } from "./useRange";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { cormorant } from "./fonts";
 
-const EnvelopeScene = dynamic(() => import("./scene/EnvelopeScene"), { ssr: false, loading: () => null });
+const EnvelopeScene = dynamic(() => import("@/features/envelope3d/EnvelopeScene"), { ssr: false, loading: () => null });
 
 // Colores de muestra para el papel del sobre (en el editor se elige cualquier color).
 const PAPERS = [

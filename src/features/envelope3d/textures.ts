@@ -114,10 +114,10 @@ export function makeLiner(color: string, accent: string, size = 512) {
   return tex;
 }
 
-type CardText = { names: string; date: string; fontFamily: string };
+type CardText = { names: string; date: string; fontFamily: string; headline?: string };
 
 /** Tarjeta de la invitación con los nombres y la fecha que escribió el visitante. */
-export function drawCard(target: HTMLCanvasElement, { names, date, fontFamily }: CardText) {
+export function drawCard(target: HTMLCanvasElement, { names, date, fontFamily, headline = "Nos casamos" }: CardText) {
   const w = target.width;
   const h = target.height;
   const ctx = target.getContext("2d")!;
@@ -135,7 +135,7 @@ export function drawCard(target: HTMLCanvasElement, { names, date, fontFamily }:
 
   ctx.font = `500 ${Math.round(h * 0.06)}px ${fontFamily}`;
   ctx.globalAlpha = 0.6;
-  ctx.fillText("Nos casamos", w / 2, h * 0.24);
+  ctx.fillText(headline, w / 2, h * 0.24);
   ctx.globalAlpha = 1;
 
   // Nombres: se reduce la letra hasta que quepan en una o dos líneas.
@@ -234,8 +234,8 @@ export function createEnvelopeTextures() {
       drawEnvelopeBody(bodyCanvas, color);
       body.needsUpdate = true;
     },
-    write({ names, date, initials, fontFamily }: CardText & { initials: string }) {
-      drawCard(cardCanvas, { names, date, fontFamily });
+    write({ names, date, initials, fontFamily, headline }: CardText & { initials: string }) {
+      drawCard(cardCanvas, { names, date, fontFamily, headline });
       cardTex.needsUpdate = true;
       drawSealBump(sealCanvas, initials, fontFamily);
       sealTex.needsUpdate = true;

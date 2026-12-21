@@ -104,11 +104,18 @@ export function EnvelopeEditor({ value, onChange }: Props) {
               </FillToggle>
             </div>
             {(value.envelope_fill ?? "color") !== "image" ? (
-              <ColorField
-                label="Color del sobre"
-                value={value.envelope_color || DEFAULT_ENVELOPE.envelope_color!}
-                onChange={(color) => patch("envelope_color", color)}
-              />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <ColorField
+                  label="Color del sobre"
+                  value={value.envelope_color || DEFAULT_ENVELOPE.envelope_color!}
+                  onChange={(color) => patch("envelope_color", color)}
+                />
+                <ColorField
+                  label="Color del sello"
+                  value={value.seal_color || DEFAULT_ENVELOPE.seal_color!}
+                  onChange={(color) => patch("seal_color", color)}
+                />
+              </div>
             ) : (
               <div className="space-y-1">
                 <p className="text-sm">Imagen del sobre</p>

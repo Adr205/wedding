@@ -19,13 +19,7 @@ export default async function AdminEventDetailPage({ params }: AdminEventDetailP
 
   if (id === "new") {
     return (
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-6 py-10">
-        <div className="flex items-center gap-4">
-          <Link href="/admin/events" className="text-sm text-zinc-500 hover:text-zinc-800 transition-colors">
-            ← Eventos
-          </Link>
-          <h1 className="text-3xl font-bold">Nuevo evento</h1>
-        </div>
+      <main className="mx-auto w-full max-w-[90rem] flex-1 px-4 pb-10 sm:px-6">
         <EventForm mode="create" initialValues={getDraftEventDefaults()} />
       </main>
     );
@@ -39,60 +33,42 @@ export default async function AdminEventDetailPage({ params }: AdminEventDetailP
   if (!bundle) {
     return (
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-4 px-6 py-10">
-        <h1 className="text-3xl font-bold">Evento no encontrado</h1>
+        <h1 className="adm-serif text-4xl">No encontramos esta invitación</h1>
       </main>
     );
   }
 
-  return (
-    <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-6 py-10">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-4">
-          <Link href="/admin/events" className="text-sm text-zinc-500 hover:text-zinc-800 transition-colors">
-            ← Eventos
-          </Link>
-          <h1 className="text-3xl font-bold">Editar evento</h1>
-        </div>
-        <div className="flex items-center gap-3">
-          <QRDownloadButton eventId={id} slug={bundle.slug} />
-          <Link
-            href={`/admin/events/${id}/seating`}
-            className="inline-flex items-center gap-2 rounded-xl border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors dark:border-zinc-600 dark:text-zinc-300"
-          >
-            Mesas
-          </Link>
-          <Link
-            href={`/admin/events/${id}/moderation`}
-            className="inline-flex items-center gap-2 rounded-xl border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors dark:border-zinc-600 dark:text-zinc-300"
-          >
-            Moderación
-          </Link>
-          <Link
-            href={`/admin/events/${id}/preview`}
-            target="_blank"
-            className="inline-flex items-center gap-2 rounded-xl border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors dark:border-zinc-600 dark:text-zinc-300"
-          >
-            Vista previa ↗
-          </Link>
-          {bundle.is_published ? (
-            <Link
-              href={`/i/${bundle.slug}`}
-              target="_blank"
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 transition-colors"
-            >
-              Ver publicada ↗
-            </Link>
-          ) : null}
-        </div>
-      </div>
-      <EventForm mode="edit" eventId={id} initialValues={bundle} />
+  const linkClass = "adm-ghost text-sm";
 
-      <GuestManager
+  return (
+    <main className="mx-auto w-full max-w-[90rem] flex-1 px-4 pb-10 sm:px-6">
+      <EventForm
+        mode="edit"
         eventId={id}
-        slug={bundle.slug}
-        eventTitle={bundle.title}
-        isPublished={bundle.is_published}
-        initialGuests={guests}
+        initialValues={bundle}
+        toolbar={
+          <>
+            <QRDownloadButton eventId={id} slug={bundle.slug} />
+            <Link href={`/admin/events/${id}/seating`} className={linkClass}>
+              Mesas
+            </Link>
+            <Link href={`/admin/events/${id}/moderation`} className={linkClass}>
+              Moderación
+            </Link>
+            <Link href={bundle.is_published ? `/i/${bundle.slug}` : `/admin/events/${id}/preview`} target="_blank" className={linkClass}>
+              {bundle.is_published ? "Abrir publicada" : "Abrir en otra pestaña"}
+            </Link>
+          </>
+        }
+        guests={
+          <GuestManager
+            eventId={id}
+            slug={bundle.slug}
+            eventTitle={bundle.title}
+            isPublished={bundle.is_published}
+            initialGuests={guests}
+          />
+        }
       />
     </main>
   );

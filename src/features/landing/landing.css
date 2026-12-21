@@ -28,8 +28,8 @@
 .lp {
   transition: background-color 500ms var(--ease-out), color 500ms var(--ease-out);
 }
-.lp[data-theme="floral"] { --paper: #f8eef4; --sheet: #f0dfe9; --ink: #3a1830; --ink-soft: #6e4a62; }
-.lp[data-theme="golden"] { --paper: #f8f1e3; --sheet: #efe2c8; --ink: #3a2a12; --ink-soft: #6d5a3c; }
+.lp[data-theme="floral"] { --paper: #f7eded; --sheet: #efdfdf; --ink: #3a2128; --ink-soft: #765860; }
+.lp[data-theme="golden"] { --paper: #f5eedf; --sheet: #ece0c6; --ink: #33270f; --ink-soft: #6d5a3c; }
 .lp[data-theme="modern"] { --paper: #1b1918; --sheet: #252220; --ink: #f1ece6; --ink-soft: #b5aca3; --night: #0f0e0d; }
 .lp[data-theme="modern"]::before { mix-blend-mode: screen; opacity: 0.12; }
 

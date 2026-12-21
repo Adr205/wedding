@@ -31,13 +31,11 @@ export function VideoBlock({ config }: Props) {
   const aspectClass = ASPECT[config.aspect ?? "16:9"] ?? "aspect-video";
 
   return (
-    <section className="px-4 sm:px-6 pb-4 max-w-4xl mx-auto">
+    <section className="inv-section !max-w-4xl">
       {config.title ? (
-        <p className="text-xs tracking-[0.3em] uppercase opacity-40 mb-3 text-center">
-          {config.title}
-        </p>
+        <h2 className="inv-heading mb-5 text-center text-[2rem]">{config.title}</h2>
       ) : null}
-      <div className={`relative w-full overflow-hidden rounded-2xl ${aspectClass}`}>
+      <div className={`inv-photo relative w-full ${aspectClass}`}>
         <iframe
           src={embedUrl}
           className="absolute inset-0 w-full h-full"

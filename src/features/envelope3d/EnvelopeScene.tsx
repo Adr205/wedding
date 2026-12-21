@@ -16,6 +16,12 @@ export type EnvelopeSceneProps = {
   fontFamily: string;
   /** false cuando la apertura no está en pantalla: la escena deja de dibujar. */
   active: boolean;
+  /** Texto pequeño arriba de los nombres en la tarjeta. Por defecto "Nos casamos". */
+  headline?: string;
+  /** Color de la cera del sello. */
+  sealColor?: string;
+  /** Se llama cuando la escena ya dibujó su primer cuadro. */
+  onReady?: () => void;
 };
 
 // Medidas del sobre (unidades de three.js)
@@ -32,7 +38,7 @@ const stage = (p: number, a: number, b: number) => {
   return t * t * (3 - 2 * t);
 };
 
-function Envelope({ progress, names, date, initials, paper, fontFamily }: Omit<EnvelopeSceneProps, "active">) {
+function Envelope({ progress, names, date, initials, paper, fontFamily, headline, sealColor = SEAL }: Omit<EnvelopeSceneProps, "active" | "onReady">) {
   const root = useRef<THREE.Group>(null);
   const tilt = useRef<THREE.Group>(null);
   const flap = useRef<THREE.Group>(null);
@@ -49,14 +55,14 @@ function Envelope({ progress, names, date, initials, paper, fontFamily }: Omit<E
   useEffect(() => {
     let cancelled = false;
     const draw = () => {
-      if (!cancelled) textures.write({ names, date, initials, fontFamily });
+      if (!cancelled) textures.write({ names, date, initials, fontFamily, headline });
     };
     draw();
     document.fonts?.load(`500 80px ${fontFamily}`).then(draw).catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [names, date, initials, fontFamily, textures]);
+  }, [names, date, initials, fontFamily, headline, textures]);
 
   useEffect(() => textures.paint(paper), [paper, textures]);
   const flapColor = useMemo(() => "#" + new THREE.Color(paper).offsetHSL(0, 0, 0.03).getHexString(), [paper]);
@@ -163,7 +169,7 @@ function Envelope({ progress, names, date, initials, paper, fontFamily }: Omit<E
               <cylinderGeometry args={[0.36, 0.38, 0.07, 64]} />
               <meshStandardMaterial
                 ref={sealMat}
-                color={SEAL}
+                color={sealColor}
                 roughness={0.32}
                 metalness={0.15}
                 bumpMap={textures.sealTex}
@@ -188,7 +194,7 @@ function ShadowWall() {
   );
 }
 
-export default function EnvelopeScene({ active, ...props }: EnvelopeSceneProps) {
+export default function EnvelopeScene({ active, onReady, ...props }: EnvelopeSceneProps) {
   return (
     <Canvas
       shadows="soft"
@@ -197,6 +203,7 @@ export default function EnvelopeScene({ active, ...props }: EnvelopeSceneProps) 
       camera={{ position: [0, 0, 6.4], fov: 30 }}
       gl={{ antialias: true, alpha: true, toneMapping: THREE.NeutralToneMapping, powerPreference: "high-performance" }}
       aria-hidden
+      onCreated={() => requestAnimationFrame(() => onReady?.())}
     >
       <ambientLight intensity={0.55} />
       <hemisphereLight args={["#fff6e8", "#d9c9ad", 0.6]} />

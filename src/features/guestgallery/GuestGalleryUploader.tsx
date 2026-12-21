@@ -52,7 +52,7 @@ export function GuestGalleryUploader({ slug, ctaClassName }: Props) {
         placeholder="Tu nombre (opcional)"
         value={uploaderName}
         onChange={(e) => setUploaderName(e.target.value)}
-        className="w-full rounded-xl border border-current/25 bg-white/55 px-4 py-2.5 text-sm text-stone-900 placeholder:text-stone-700 placeholder:opacity-100 focus:outline-none focus:ring-2 focus:ring-current/25"
+        className="inv-field"
       />
       <input
         type="text"
@@ -68,7 +68,7 @@ export function GuestGalleryUploader({ slug, ctaClassName }: Props) {
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={state === "loading"}
-        className={`w-full rounded-full px-6 py-2.5 font-semibold text-sm transition-all disabled:opacity-60 ${ctaClassName}`}
+        className={`w-full disabled:opacity-60 ${ctaClassName}`}
       >
         {state === "loading" ? "Subiendo…" : "Elegir fotos 📷"}
       </button>
@@ -81,11 +81,11 @@ export function GuestGalleryUploader({ slug, ctaClassName }: Props) {
         onChange={onFileChange}
       />
       {state === "success" ? (
-        <p className="text-sm opacity-70">
+        <p className="inv-soft">
           ¡Gracias! {uploadedCount > 1 ? `${uploadedCount} fotos subidas` : "Foto subida"}. Aparecerán una vez revisadas.
         </p>
       ) : null}
-      {state === "error" && errorMsg ? <p className="text-sm text-red-300">{errorMsg}</p> : null}
+      {state === "error" && errorMsg ? <p className="text-sm text-[#b3261e]">{errorMsg}</p> : null}
     </div>
   );
 }

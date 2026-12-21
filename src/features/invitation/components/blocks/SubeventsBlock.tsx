@@ -2,6 +2,7 @@ import type { SubeventsConfig } from "@/features/invitation/types/blocks";
 import type { RenderContext } from "@/features/invitation/components/BlockRenderer";
 import { buildGoogleCalendarLink } from "@/features/calendar/buildCalendarLinks";
 import { formatEventWeekdayLong } from "@/lib/dates";
+import { BlockTitle } from "./ui";
 
 type Props = { config: SubeventsConfig; ctx: RenderContext };
 
@@ -10,53 +11,35 @@ export function SubeventsBlock({ config, ctx }: Props) {
   if (items.length === 0) return null;
 
   return (
-    <section className="px-4 sm:px-6 pb-6 max-w-2xl mx-auto">
+    <section className="inv-section !max-w-4xl">
       {config.title ? (
-        <h2
-          className="text-xl font-semibold mb-4 text-center"
-          style={{ fontFamily: ctx.fontFamily }}
-        >
-          {config.title}
-        </h2>
+        <div className="text-center">
+          <BlockTitle>{config.title}</BlockTitle>
+        </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2">
         {items.map((item, i) => {
           const details = [item.location_label, item.address].filter(Boolean).join(" · ");
           return (
-            <article
-              key={i}
-              className="flex flex-col rounded-2xl backdrop-blur-sm p-5"
-              style={{ background: "var(--inv-card, rgba(255,255,255,0.4))" }}
-            >
-              <div className="flex items-center gap-2 mb-2">
-                {item.emoji ? <span className="text-2xl leading-none">{item.emoji}</span> : null}
-                <h3 className="font-semibold text-lg" style={{ fontFamily: ctx.fontFamily }}>
-                  {item.name}
-                </h3>
-              </div>
+            <article key={i} className="inv-sheet flex flex-col text-center">
+              {item.emoji ? <p className="mb-2 text-2xl leading-none">{item.emoji}</p> : null}
+              <h3 className="inv-heading text-[1.75rem]">{item.name}</h3>
 
               {item.starts_at ? (
-                <p className="text-sm opacity-60 capitalize">
-                  {formatEventWeekdayLong(item.starts_at, ctx.event.timezone)}
-                  {" hrs"}
-                </p>
+                <p className="inv-label mt-1 first-letter:uppercase">{formatEventWeekdayLong(item.starts_at, ctx.event.timezone)} hrs</p>
               ) : null}
 
-              {item.location_label ? (
-                <p className="text-sm opacity-70 mt-2 font-medium">{item.location_label}</p>
-              ) : null}
-              {item.address ? (
-                <p className="text-xs opacity-50 mt-0.5 leading-relaxed">{item.address}</p>
-              ) : null}
+              {item.location_label ? <p className="mt-4 text-lg font-[520]">{item.location_label}</p> : null}
+              {item.address ? <p className="inv-soft mt-1 leading-relaxed">{item.address}</p> : null}
 
               {item.dress_code ? (
-                <p className="text-xs opacity-60 mt-2">
-                  <span className="opacity-60">Vestimenta:</span> {item.dress_code}
+                <p className="inv-soft mt-3 text-sm">
+                  Vestimenta: <span className="text-[var(--inv-ink)]">{item.dress_code}</span>
                 </p>
               ) : null}
 
-              <div className="mt-auto flex flex-wrap gap-2 pt-4">
+              <div className="mt-auto flex flex-wrap justify-center gap-x-6 pt-5">
                 {item.starts_at ? (
                   <a
                     href={buildGoogleCalendarLink({
@@ -68,7 +51,7 @@ export function SubeventsBlock({ config, ctx }: Props) {
                     })}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-medium border border-current opacity-50 hover:opacity-80 transition-opacity rounded-full px-3 py-1.5"
+                    className="inv-link"
                   >
                     Agendar
                   </a>
@@ -78,9 +61,9 @@ export function SubeventsBlock({ config, ctx }: Props) {
                     href={item.maps_url || `https://maps.google.com/maps?q=${encodeURIComponent(item.address ?? "")}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-medium border border-current opacity-50 hover:opacity-80 transition-opacity rounded-full px-3 py-1.5"
+                    className="inv-link"
                   >
-                    Cómo llegar ↗
+                    Cómo llegar
                   </a>
                 ) : null}
               </div>

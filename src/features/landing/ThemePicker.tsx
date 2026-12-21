@@ -2,13 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { availableThemes } from "@/features/themes/registry";
-
-const SHORT_NAMES: Record<string, string> = {
-  elegant: "Elegante",
-  floral: "Floral",
-  golden: "Dorado",
-  modern: "Moderno",
-};
+import "@/features/invitation/invitation.css";
 
 /** Muestra la misma invitación con cada uno de los temas reales del editor. */
 export function ThemePicker() {
@@ -51,8 +45,8 @@ export function ThemePicker() {
                     : "border-[var(--ink)]/25 hover:border-[var(--ink)]"
                 }`}
               >
-                <span aria-hidden className={`size-4 rounded-full border border-black/10 ${t.className.split(" ")[0]}`} />
-                {SHORT_NAMES[t.key] ?? t.name}
+                <span aria-hidden className="size-4 rounded-full border border-black/10" style={{ background: t.swatch.paper, boxShadow: `inset 0 0 0 4px ${t.swatch.paper}, inset 0 0 0 8px ${t.swatch.accent}` }} />
+                {t.name}
               </button>
             );
           })}
@@ -61,10 +55,11 @@ export function ThemePicker() {
 
       <figure>
         <div
-          className={`${theme.className} relative overflow-hidden rounded-[28px] px-7 pb-8 pt-10 text-center shadow-[0_30px_60px_-30px_rgba(43,35,32,0.45)]`}
+          data-theme={theme.key}
+          className="inv relative isolate overflow-hidden rounded-[28px] px-7 pb-8 pt-10 text-center shadow-[0_30px_60px_-30px_rgba(43,35,32,0.45)] before:!absolute"
           aria-live="polite"
         >
-          <p className="text-xs opacity-60">Nos casamos</p>
+          <p className="inv-label">Nos casamos</p>
           <p className="lp-serif mt-4 text-[2.6rem] leading-[1.05]">Sofía &amp; Alejandro</p>
           <div className="mt-6 flex items-end justify-center gap-3">
             <span className="lp-serif text-5xl font-semibold leading-none">12</span>
@@ -81,18 +76,18 @@ export function ThemePicker() {
               ["05", "min"],
               ["44", "seg"],
             ].map(([n, l]) => (
-              <div key={l} className="rounded-lg bg-black/5 py-2">
+              <div key={l} className="py-2">
                 <p className="lp-serif text-xl font-semibold tabular-nums">{n}</p>
                 <p className="text-[0.7rem] opacity-60">{l}</p>
               </div>
             ))}
           </div>
-          <span className={`mt-7 inline-block rounded-full px-5 py-2.5 text-sm font-semibold ${theme.ctaClassName}`}>
+          <span className={`mt-7 text-sm ${theme.ctaClassName}`}>
             Confirmar asistencia
           </span>
         </div>
         <figcaption className="mt-3 text-sm text-[var(--ink-soft)]">
-          Vista previa del tema {SHORT_NAMES[theme.key]}. Ejemplo con datos de muestra.
+          Vista previa del tema {theme.name}. Ejemplo con datos de muestra.
         </figcaption>
       </figure>
     </div>

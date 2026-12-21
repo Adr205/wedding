@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* El sitio es de papel claro: las clases dark: solo aplican dentro de .dark (hoy nadie la usa). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #ffffff;
   --foreground: #171717;

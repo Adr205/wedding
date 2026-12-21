@@ -58,6 +58,10 @@ export function formatEnvelopeDate(isoDate: string, timeZone?: string | null): s
 
 export type ResolvedEnvelope = {
   enabled: boolean;
+  /** Texto corto de la tarjeta ("Nos casamos"); vacío si el usuario no lo escribió */
+  headline: string;
+  /** Iniciales del sello; vacío si el usuario no las escribió */
+  initials: string;
   displayName: string;
   dateLabel: string;
   backgroundColor: string;
@@ -71,11 +75,13 @@ export type ResolvedEnvelope = {
 };
 
 export function resolveEnvelope(config: EnvelopeConfig, event: EventRow): ResolvedEnvelope {
-  const names = (config.names || event.honoree_names || "").trim();
+  const names = (config.names || event.honoree_names || event.title || "").trim();
   const nameLines = splitHonorees(names);
 
   return {
     enabled: Boolean(config.enabled),
+    headline: (config.headline || "").trim(),
+    initials: (config.initials || "").trim(),
     displayName: nameLines.length >= 2 ? nameLines.join(" y ") : names,
     dateLabel: (config.date_label || formatEnvelopeDate(event.main_date, event.timezone)).trim(),
     backgroundColor: config.background_color || DEFAULT_ENVELOPE.background_color!,

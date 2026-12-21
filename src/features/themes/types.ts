@@ -3,12 +3,15 @@ import type { FullInvitation } from "@/features/invitation/types";
 export type ThemeDefinition = {
   key: string;
   name: string;
-  /** Full className including bg and text colors — used when no background image is set */
+  /** Colores del tema (los mismos que en invitation.css), para muestras en el editor y la landing. */
+  swatch: { paper: string; sheet: string; ink: string; accent: string };
+  /** Clases del fondo y el texto cuando no hay foto de fondo */
   className: string;
-  /** Only the text color class — used when a background image is active */
+  /** Solo el color del texto, cuando hay foto de fondo */
   textClassName: string;
+  /** Botón principal (confirmación, mensajes, fotos) */
   ctaClassName: string;
-  /** Subtle tint overlay applied over background images for readability */
+  /** Velo sobre la foto de fondo para que el texto se lea */
   overlayClassName: string;
   renderHeroTitle: (invitation: FullInvitation) => string;
 };

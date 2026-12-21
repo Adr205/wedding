@@ -229,7 +229,7 @@ export function SeatingManager({ eventId, initialTables, initialGuests }: Props)
   }
 
   return (
-    <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd}>
+    <DndContext id="seating-dnd" sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd}>
       <div className="grid gap-5 lg:grid-cols-[280px_1fr]">
         {/* ── Unassigned pool ──────────────────────────────── */}
         <Droppable

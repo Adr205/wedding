@@ -4,10 +4,10 @@ import type { RenderContext } from "@/features/invitation/components/BlockRender
 
 type Props = { config: CountdownConfig; ctx: RenderContext };
 
-export function CountdownBlock({ config: _config, ctx }: Props) {
+export function CountdownBlock({ ctx }: Props) {
   return (
-    <div className="max-w-2xl mx-auto px-6">
-      <CountdownTimer targetDate={ctx.event.main_date} headingFont={ctx.fontKey} />
-    </div>
+    <section className="inv-section text-center">
+      <CountdownTimer targetDate={ctx.event.main_date} />
+    </section>
   );
 }

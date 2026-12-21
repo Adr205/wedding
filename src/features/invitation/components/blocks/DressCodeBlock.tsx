@@ -52,65 +52,50 @@ function SuitIcon({ className }: { className?: string }) {
   );
 }
 
-export function DressCodeBlock({ config, ctx }: Props) {
+export function DressCodeBlock({ config }: Props) {
   if (!config.description) return null;
   const colors = config.colors ?? [];
   const note = (config.note ?? DEFAULT_DRESS_CODE_NOTE).trim();
 
   return (
-    <section className="px-6 py-6 max-w-2xl mx-auto text-center">
-      <div
-        className="rounded-2xl backdrop-blur-sm p-6 sm:p-8"
-        style={{ background: "var(--inv-card, rgba(255,255,255,0.4))" }}
-      >
-        <div className="mx-auto mb-8 flex max-w-xs items-center gap-4 opacity-30">
-          <span className="h-px flex-1 bg-current" />
-          <p className="text-[0.65rem] tracking-[0.4em] uppercase shrink-0">Vestimenta</p>
-          <span className="h-px flex-1 bg-current" />
-        </div>
+    <section className="inv-section text-center">
+      <div className="inv-sheet">
 
-        <div className="flex items-end justify-center gap-8 sm:gap-12 mb-8 opacity-75">
+        <p className="inv-label mb-5">Vestimenta</p>
+        <div className="inv-accent flex items-end justify-center gap-8 sm:gap-12 mb-8">
           <div className="flex flex-col items-center gap-2">
             <DressIcon className="h-20 w-14 sm:h-24 sm:w-16" />
-            <span className="text-[0.65rem] tracking-[0.25em] uppercase opacity-50">Damas</span>
+            <span className="inv-soft text-sm">Damas</span>
           </div>
-          <span className="h-16 w-px bg-current opacity-15 mb-6" aria-hidden />
+          <span className="inv-rule !h-16 w-px mb-6" aria-hidden />
           <div className="flex flex-col items-center gap-2">
             <SuitIcon className="h-20 w-14 sm:h-24 sm:w-16" />
-            <span className="text-[0.65rem] tracking-[0.25em] uppercase opacity-50">Caballeros</span>
+            <span className="inv-soft text-sm">Caballeros</span>
           </div>
         </div>
 
-        <h3
-          className="text-2xl sm:text-3xl font-normal tracking-wide mb-3"
-          style={{ fontFamily: ctx.fontFamily }}
-        >
+        <h3 className="inv-heading text-[2rem] sm:text-[2.4rem] mb-3">
           {config.title || "Código de vestimenta"}
         </h3>
 
-        <p
-          className="text-xl sm:text-2xl font-normal tracking-wide mb-4"
-          style={{ fontFamily: ctx.fontFamily }}
-        >
+        <p className="inv-heading text-[1.5rem] italic mb-4">
           {config.description}
         </p>
 
         {note ? (
-          <p className="text-sm opacity-55 leading-relaxed max-w-sm mx-auto whitespace-pre-line">
+          <p className="inv-soft text-lg leading-relaxed max-w-md mx-auto whitespace-pre-line">
             {note}
           </p>
         ) : null}
 
         {colors.length > 0 ? (
           <div className="mt-8">
-            <p className="text-[0.65rem] tracking-[0.35em] uppercase opacity-40 mb-4">
-              Tonos a evitar
-            </p>
+            <p className="inv-soft mb-3 text-sm">Por favor, evita estos tonos</p>
             <div className="flex items-center justify-center gap-3 flex-wrap">
               {colors.map((color, i) => (
                 <span
                   key={i}
-                  className="w-8 h-8 rounded-full border border-current/15 shadow-sm inline-block"
+                  className="size-9 rounded-full ring-1 ring-black/10 ring-offset-2 ring-offset-[var(--inv-sheet)] inline-block"
                   style={{ backgroundColor: color }}
                   title={color}
                 />

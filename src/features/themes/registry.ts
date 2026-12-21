@@ -1,42 +1,20 @@
 import type { ThemeDefinition } from "@/features/themes/types";
 
+// Los colores viven en src/features/invitation/invitation.css (variables --inv-*).
+// Las claves no cambian para que los eventos ya guardados sigan funcionando.
+const base = {
+  className: "bg-[var(--inv-paper)] text-[var(--inv-ink)]",
+  textClassName: "text-[var(--inv-ink)]",
+  ctaClassName: "inv-button",
+  overlayClassName: "inv-veil",
+  renderHeroTitle: (invitation: Parameters<ThemeDefinition["renderHeroTitle"]>[0]) => invitation.event.title,
+};
+
 const themes: ThemeDefinition[] = [
-  {
-    key: "elegant",
-    name: "Elegante (Rosa)",
-    className: "bg-rose-50 text-stone-800",
-    textClassName: "text-stone-100",
-    ctaClassName: "bg-rose-700 text-white hover:bg-rose-800",
-    overlayClassName: "bg-rose-950/20",
-    renderHeroTitle: (invitation) => invitation.event.title,
-  },
-  {
-    key: "floral",
-    name: "Floral (Fucsia)",
-    className: "bg-fuchsia-50 text-fuchsia-950",
-    textClassName: "text-fuchsia-50",
-    ctaClassName: "bg-fuchsia-700 text-white hover:bg-fuchsia-800",
-    overlayClassName: "bg-fuchsia-950/25",
-    renderHeroTitle: (invitation) => invitation.event.title,
-  },
-  {
-    key: "golden",
-    name: "Dorado (Ámbar)",
-    className: "bg-amber-50 text-amber-950",
-    textClassName: "text-amber-50",
-    ctaClassName: "bg-amber-700 text-white hover:bg-amber-800",
-    overlayClassName: "bg-amber-950/25",
-    renderHeroTitle: (invitation) => invitation.event.title,
-  },
-  {
-    key: "modern",
-    name: "Moderno (Oscuro)",
-    className: "bg-zinc-900 text-zinc-100",
-    textClassName: "text-zinc-100",
-    ctaClassName: "bg-white text-zinc-900 hover:bg-zinc-100",
-    overlayClassName: "bg-zinc-950/50",
-    renderHeroTitle: (invitation) => invitation.event.title,
-  },
+  { key: "elegant", name: "Marfil", swatch: { paper: "#f6f1ea", sheet: "#fbf8f3", ink: "#2b2320", accent: "#9a7640" }, ...base },
+  { key: "floral", name: "Rubor", swatch: { paper: "#f7eded", sheet: "#fdf7f6", ink: "#3a2128", accent: "#a35d6a" }, ...base },
+  { key: "golden", name: "Dorado", swatch: { paper: "#f5eedf", sheet: "#fcf8ef", ink: "#33270f", accent: "#a8802f" }, ...base },
+  { key: "modern", name: "Noche", swatch: { paper: "#1b1918", sheet: "#252220", ink: "#f1ece6", accent: "#c9a86a" }, ...base },
 ];
 
 const defaultTheme = themes[0]!;
