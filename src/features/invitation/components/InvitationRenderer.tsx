@@ -7,6 +7,7 @@ import { BlockRenderer, type RenderContext } from "@/features/invitation/compone
 import { DividerBlock } from "@/features/invitation/components/blocks/DividerBlock";
 import { EnvelopeGate } from "@/features/invitation/components/EnvelopeCover";
 import { instrumentSans } from "@/features/landing/fonts";
+import { CameraLauncher } from "@/features/camera/components/CameraLauncher";
 import "@/features/invitation/invitation.css";
 
 type InvitationRendererProps = {
@@ -108,6 +109,9 @@ export function InvitationRenderer({ invitation }: InvitationRendererProps) {
           </a>
           <p className="mt-12 text-xs inv-soft">Hecha con AvCenter</p>
         </footer>
+
+        {/* Cámara de invitados: solo con link personal y mientras está abierta o ya revelada */}
+        <CameraLauncher slug={invitation.event.slug} />
       </main>
     </EnvelopeGate>
   );

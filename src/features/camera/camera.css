@@ -1,0 +1,148 @@
+/* Cámara de invitados: pantalla oscura, tipografía de la invitación de ejemplo. */
+.cam {
+  font-family: var(--font-instrument), system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  --cam-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+.cam-serif {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-weight: 500;
+}
+
+.cam-button,
+.cam-ghost {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 560;
+  transition: transform 160ms var(--cam-ease), background-color 160ms var(--cam-ease), opacity 160ms;
+}
+.cam-button {
+  background: #f3ece2;
+  color: #1b1613;
+}
+.cam-ghost {
+  border: 1px solid rgba(243, 236, 226, 0.3);
+  color: #f3ece2;
+}
+.cam-button:active,
+.cam-ghost:active {
+  transform: scale(0.97);
+}
+.cam-button:disabled {
+  opacity: 0.5;
+}
+
+.cam-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  border-radius: 999px;
+  background: rgba(243, 236, 226, 0.1);
+  color: #f3ece2;
+  transition: transform 160ms var(--cam-ease), opacity 160ms;
+}
+.cam-icon:active {
+  transform: scale(0.92);
+}
+.cam-icon:disabled {
+  opacity: 0.35;
+}
+
+.cam-chip {
+  min-height: 40px;
+  padding: 0 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(243, 236, 226, 0.3);
+  font-size: 0.85rem;
+  color: rgba(243, 236, 226, 0.8);
+  transition: background-color 200ms var(--cam-ease), color 200ms var(--cam-ease), border-color 200ms;
+}
+.cam-chip.is-on {
+  background: #e7b77a;
+  border-color: #e7b77a;
+  color: #1b1613;
+}
+
+/* Disparador: aro claro con disco interior que se encoge al tocar. */
+.cam-shutter {
+  position: relative;
+  inline-size: 78px;
+  block-size: 78px;
+  border-radius: 999px;
+  border: 3px solid #f3ece2;
+  background: transparent;
+}
+.cam-shutter::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: inherit;
+  background: #f3ece2;
+  transition: transform 140ms var(--cam-ease);
+}
+.cam-shutter:active::after {
+  transform: scale(0.86);
+}
+.cam-shutter:disabled {
+  opacity: 0.35;
+}
+
+.cam :focus-visible {
+  outline: 2px solid #e7b77a;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* El número del contador baja como un rollo al avanzar. */
+  .cam-count {
+    animation: cam-roll 380ms var(--cam-ease);
+  }
+}
+@keyframes cam-roll {
+  from {
+    transform: translateY(-40%);
+    opacity: 0;
+  }
+}
+
+/* Botón flotante en la invitación */
+.cam-launch {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 52px;
+  padding: 0 1.15rem 0 0.9rem;
+  border-radius: 999px;
+  background: #1b1613;
+  color: #f3ece2;
+  font-size: 0.95rem;
+  font-weight: 560;
+  white-space: nowrap;
+  box-shadow: 0 14px 30px -12px rgba(27, 22, 19, 0.55);
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.cam-launch:active {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cam-launch {
+    animation: cam-launch-in 500ms cubic-bezier(0.23, 1, 0.32, 1) 400ms both;
+  }
+}
+@keyframes cam-launch-in {
+  from {
+    opacity: 0;
+    translate: -50% 14px;
+  }
+}

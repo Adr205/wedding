@@ -55,6 +55,9 @@ export default async function AdminEventDetailPage({ params }: AdminEventDetailP
             <Link href={`/admin/events/${id}/moderation`} className={linkClass}>
               Moderación
             </Link>
+            <Link href={`/admin/events/${id}/camara`} className={linkClass}>
+              Cámara
+            </Link>
             <Link href={bundle.is_published ? `/i/${bundle.slug}` : `/admin/events/${id}/preview`} target="_blank" className={linkClass}>
               {bundle.is_published ? "Abrir publicada" : "Abrir en otra pestaña"}
             </Link>
