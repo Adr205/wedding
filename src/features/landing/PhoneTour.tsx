@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useMotionValueEvent, useReducedMotion, useScroll, type MotionValue } from "framer-motion";
+import { motion, useMotionValueEvent, useScroll, type MotionValue } from "framer-motion";
 import { useRange } from "./useRange";
+import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
+import { PhoneScreen } from "./PhoneScreen";
 import { useRef } from "react";
 
 // Cada paso del recorrido con el tramo del scroll en que se lee.
@@ -36,24 +38,25 @@ function Step({ progress, step, index }: { progress: MotionValue<number>; step: 
   const y = useRange(progress, [...step.range], [24, 0, 0, -24]);
   return (
     <motion.div style={{ opacity, y }} className="absolute inset-x-0 top-1/2 -translate-y-1/2">
-      <h3 className="text-[clamp(1.9rem,3.6vw,3.2rem)] font-[520] leading-[1.06] text-balance">{step.title}</h3>
-      <p className="mt-4 max-w-[38ch] text-lg leading-relaxed text-[var(--ink-soft)]">{step.body}</p>
+      <h3 className="text-[clamp(1.6rem,3.6vw,3.2rem)] font-[520] leading-[1.06] text-balance">{step.title}</h3>
+      <p className="mt-3 max-w-[38ch] text-base leading-relaxed text-[var(--ink-soft)] md:mt-4 md:text-lg">{step.body}</p>
     </motion.div>
   );
 }
 
 export function PhoneTour() {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const section = useRef<HTMLElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end end"] });
 
   // La invitación dentro del teléfono avanza junto con la página.
-  useMotionValueEvent(scrollYProgress, "change", (v) => {
+  const sync = (v: number) => {
     const doc = frame.current?.contentDocument?.scrollingElement;
     if (!doc) return;
     doc.scrollTop = v * (doc.scrollHeight - doc.clientHeight);
-  });
+  };
+  useMotionValueEvent(scrollYProgress, "change", sync);
 
   const bar = useRange(scrollYProgress, [0, 1], ["0%", "100%"]);
 
@@ -70,7 +73,7 @@ export function PhoneTour() {
           ))}
         </div>
         <div className="lp-phone">
-          <iframe src={DEMO_OPEN} title="Invitación de ejemplo" loading="lazy" />
+          <PhoneScreen src={DEMO_OPEN} title="Invitación de ejemplo" />
         </div>
       </section>
     );
@@ -79,7 +82,7 @@ export function PhoneTour() {
   return (
     <section ref={section} className="relative h-[320svh]" aria-label="Recorrido por la invitación">
       <div className="sticky top-0 grid h-svh grid-rows-[auto_1fr] items-center gap-6 px-[clamp(1.25rem,3.8vw,4rem)] py-[6vh] md:mx-auto md:max-w-[84rem] md:grid-cols-[1fr_minmax(0,330px)] md:grid-rows-1 md:gap-[clamp(3rem,8vw,9rem)]">
-        <div className="relative h-[34svh] md:h-[60svh]">
+        <div className="relative h-[26svh] md:h-[60svh]">
           {STEPS.map((step, i) => (
             <Step key={step.title} progress={scrollYProgress} step={step} index={i} />
           ))}
@@ -87,7 +90,13 @@ export function PhoneTour() {
 
         <div className="relative">
           <div className="lp-phone lp-phone--tour">
-            <iframe ref={frame} src={DEMO_OPEN} title="Invitación de ejemplo, avanza con la página" loading="lazy" tabIndex={-1} />
+            <PhoneScreen
+              src={DEMO_OPEN}
+              title="Invitación de ejemplo, avanza con la página"
+              frameRef={frame}
+              interactive={false}
+              onLoad={() => sync(scrollYProgress.get())}
+            />
           </div>
           <div className="mx-auto mt-4 h-0.5 w-[min(100%,200px)] overflow-hidden bg-[var(--ink)]/10" aria-hidden>
             <motion.div style={{ width: bar }} className="h-full bg-[var(--ink)]" />

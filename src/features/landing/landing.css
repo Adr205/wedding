@@ -120,26 +120,43 @@
     padding: 9px;
     border-radius: 36px;
   }
-  .lp-phone iframe {
+  .lp-phone__screen {
     border-radius: 27px;
   }
 }
-/* En el recorrido el teléfono no captura el scroll: avanza con la página. */
-.lp-phone--tour iframe {
-  pointer-events: none;
-}
 @media (max-width: 767px) {
   .lp-phone--tour {
-    inline-size: min(100%, 300px, 50svh * 330 / 680);
+    inline-size: min(100%, 300px, 58svh * 330 / 680);
   }
 }
-.lp-phone iframe {
-  display: block;
+/* Pantalla: la invitación se dibuja a 390 px y se escala (ver PhoneScreen.tsx). */
+.lp-phone__screen {
+  position: relative;
   inline-size: 100%;
   block-size: 100%;
-  border: 0;
+  overflow: hidden;
   border-radius: 34px;
-  background: var(--paper);
+  background: #f6f1ea;
+  isolation: isolate;
+}
+.lp-phone__screen iframe {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  border: 0;
+  transform-origin: 0 0;
+  background: #f6f1ea;
+}
+.lp-phone__poster {
+  position: absolute;
+  inset: 0;
+  background: #f6f1ea;
+  color: #2b2320;
+  transition: opacity 400ms var(--ease-out);
+}
+.lp-phone__poster.is-hidden {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Entrada del teléfono en la apertura: CSS puro para no esperar a que cargue JavaScript. */
@@ -156,6 +173,31 @@
 }
 
 /* Sobre dibujado para la sección del sello. */
+/* Escenario del sobre 3D: el sobre fijo ocupa el mismo lugar mientras carga el 3D. */
+.lp-stage {
+  container-type: size;
+}
+.lp-stage__placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition: opacity 500ms var(--ease-out);
+}
+.lp-stage__placeholder .lp-envelope {
+  /* Mismas proporciones y tamaño que el sobre 3D (EnvelopeScene: 3.2 × 2.1, 90 % / 72 % del ancho, 52 % del alto) */
+  aspect-ratio: 3.2 / 2.1;
+  inline-size: min(72cqw, 52cqh * 3.2 / 2.1);
+}
+@media (max-width: 767px) {
+  .lp-stage__placeholder .lp-envelope {
+    inline-size: min(90cqw, 52cqh * 3.2 / 2.1);
+  }
+}
+.lp-stage__placeholder.is-hidden {
+  opacity: 0;
+}
+
 .lp-envelope {
   position: relative;
   aspect-ratio: 3 / 2;

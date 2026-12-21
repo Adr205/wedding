@@ -2,8 +2,9 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { motion, useMotionValueEvent, useReducedMotion, useScroll, type MotionValue } from "framer-motion";
+import { motion, useMotionValueEvent, useScroll, type MotionValue } from "framer-motion";
 import { useRange } from "./useRange";
+import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { cormorant } from "./fonts";
 
@@ -66,7 +67,9 @@ export function HeroExperience() {
   const [date, setDate] = useState("2027-06-12");
   const [paper, setPaper] = useState(PAPERS[0]!.hex);
   const [active, setActive] = useState(true);
-  const reduce = useReducedMotion();
+  // El 3D tarda en descargarse (three.js); mientras tanto se ve el sobre fijo.
+  const [sceneReady, setSceneReady] = useState(false);
+  const reduce = usePrefersReducedMotion();
   const id = useId();
 
   const section = useRef<HTMLElement>(null);
@@ -194,7 +197,19 @@ export function HeroExperience() {
   return (
     <section ref={section} className="relative h-[300svh] md:h-[340svh]" aria-label="Ejemplo interactivo">
       <div className="sticky top-0 h-svh overflow-hidden">
-        <div className="absolute inset-x-0 bottom-0 top-[40%] md:inset-y-0 md:left-[40%] md:right-0 md:top-0">
+        <div className="lp-stage absolute inset-x-0 bottom-0 top-[40%] md:inset-y-0 md:left-[40%] md:right-0 md:top-0">
+          {/* Mismo sobre en versión fija, en el lugar donde aparecerá el 3D */}
+          <div
+            aria-hidden
+            className={`lp-stage__placeholder ${sceneReady ? "is-hidden" : ""}`}
+            style={{ "--envelope": paper, "--seal-color": "#b08a4e" } as React.CSSProperties}
+          >
+            <div className="lp-envelope">
+              <div className="lp-envelope__seal">
+                <span className="lp-serif text-[clamp(0.8rem,2.4vw,1.3rem)] font-semibold text-white/85">{initials}</span>
+              </div>
+            </div>
+          </div>
           {mode === "3d" ? (
             <EnvelopeScene
               progress={progressRef}
@@ -204,6 +219,7 @@ export function HeroExperience() {
               paper={paper}
               fontFamily={cormorant.style.fontFamily}
               active={active}
+              onReady={() => setSceneReady(true)}
             />
           ) : null}
         </div>

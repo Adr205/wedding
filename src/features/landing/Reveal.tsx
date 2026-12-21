@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 import type { ReactNode } from "react";
 
 type RevealProps = {
@@ -16,7 +17,7 @@ type RevealProps = {
  * reducido el contenido aparece directamente en su lugar.
  */
 export function Reveal({ children, delay = 0, y = 16, className }: RevealProps) {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
 
   return (
     <motion.div

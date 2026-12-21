@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useReducedMotion, useScroll } from "framer-motion";
+import { motion, useScroll } from "framer-motion";
 import { useRange } from "./useRange";
+import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 import { useRef, type ReactNode } from "react";
 
 type ParallaxImageProps = {
@@ -22,7 +23,7 @@ type ParallaxImageProps = {
  */
 export function ParallaxImage({ src, alt, depth = 12, className, sizes = "100vw", priority, children }: ParallaxImageProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useRange(scrollYProgress, [0, 1], [`-${depth}%`, `${depth}%`]);
 
@@ -39,7 +40,7 @@ export function ParallaxImage({ src, alt, depth = 12, className, sizes = "100vw"
 /** Desplaza su contenido a otra velocidad que la página (para capas superpuestas). */
 export function Drift({ children, distance = 60, className }: { children: ReactNode; distance?: number; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useRange(scrollYProgress, [0, 1], [distance, -distance]);
   return (
